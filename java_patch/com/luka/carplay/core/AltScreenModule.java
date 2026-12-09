@@ -117,6 +117,14 @@ public final class AltScreenModule implements Module, CarplayBus.Listener {
         return true;
     }
 
+    /** Seed the persisted VC map color at HMI boot without triggering a BAP ACK. */
+    public static void initClusterMapColor(int color) {
+        if (color < MAP_COLOR_DAY || color > MAP_COLOR_AUTO) return;
+        clusterMapColor = color;
+        AltScreenNavStatusGate.initCarplayMapColor(color);
+        sendClusterMapColor("boot");
+    }
+
     /**
      * Consume the instrument-cluster MapColorAndType (FctID 43) selection from the
      * VC Map side menu (0=day, 1=night, 2=auto). Targets only the cluster display
@@ -126,6 +134,7 @@ public final class AltScreenModule implements Module, CarplayBus.Listener {
         if (!isClusterMapActive()) return false;
         if (color < MAP_COLOR_DAY || color > MAP_COLOR_AUTO) return false;
         clusterMapColor = color;
+        com.luka.carplay.connectivity.CarPlaySettingsUi.storeAltNight(color);
         sendClusterMapColor("vc-menu");
         AltScreenNavStatusGate.setCarplayMapColor(color);
         return true;
@@ -134,7 +143,7 @@ public final class AltScreenModule implements Module, CarplayBus.Listener {
     private static void sendClusterMapColor(String reason) {
         int color = clusterMapColor;
         byte[] payload = new byte[]{ (byte) color };
-        boolean ok = CarplayBus.getInstance().sendBinary(CarplayBus.CMD_ALT_NIGHT, payload);
+        boolean ok = CarplayBus.getInstance().sendStickyBinary(CarplayBus.CMD_ALT_NIGHT, payload);
         Log.i(TAG, "VC map color -> altScreen mode=" + color + " reason=" + reason + " queued=" + ok);
     }
 

@@ -223,6 +223,15 @@ public final class AltScreenNavStatusGate {
         scheduleInstallLocked();
     }
 
+    /** Seed CarPlay's persisted VC map color at boot without waking BAP while idle. */
+    public static synchronized void initCarplayMapColor(int color) {
+        if (color < GatedCombiService.MAP_COLOR_DAY || color > GatedCombiService.MAP_COLOR_AUTO) return;
+        desiredCarplayMapColor = color;
+        if (gate != null) {
+            gate.setCarplayMapColor(color, false);
+        }
+    }
+
     /** Publish CarPlay's VC map color (0=day, 1=night, 2=auto) and acknowledge
      * the VC's MapColorAndType SetGet when CarPlay owns the cluster map. */
     public static synchronized void setCarplayMapColor(int color) {

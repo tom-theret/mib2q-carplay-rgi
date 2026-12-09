@@ -87,6 +87,7 @@ public final class CarPlaySettingsUi {
      * TEL, RADIO (ConsoleKeyCarPlay.KEY_*), 0 = never set. */
     private static final int KEY_KEY_ACTION_BASE  = 1019;
     private static final int KEY_KEY_HOLD         = 1025;
+    private static final int KEY_ALT_NIGHT        = 1026;
 
     public static final int LEVEL_OFF = 0;
     public static final int LEVEL_NORMAL = 1;
@@ -548,6 +549,12 @@ public final class CarPlaySettingsUi {
         return CarplayBus.getInstance().sendStickyBinary(CarplayBus.CMD_ALT_CFG, payload);
     }
 
+    /** Persist VC MapColorAndType (0=day, 1=night, 2=auto) chosen from the cluster menu. */
+    public static void storeAltNight(int mode) {
+        if (mode < AltScreenModule.MAP_COLOR_DAY || mode > AltScreenModule.MAP_COLOR_AUTO) return;
+        storeKey(KEY_ALT_NIGHT, mode);
+    }
+
     /** Push current wireless/SI settings + HFP + MMI standby state to wireless-daemon over TCP :19811. */
     public static void publishDaemonSettings() {
         String snapshot = formatDaemonSettings(
@@ -603,6 +610,7 @@ public final class CarPlaySettingsUi {
                     FlushValuesDict.register(NAMESPACE, KEY_KEY_ACTION_BASE + k);
                 }
                 FlushValuesDict.register(NAMESPACE, KEY_KEY_HOLD);
+                FlushValuesDict.register(NAMESPACE, KEY_ALT_NIGHT);
             } catch (Throwable t) {
                 Log.w(TAG, "flush key not registered: " + t);
             }
@@ -639,6 +647,9 @@ public final class CarPlaySettingsUi {
             }
             currentKeyActions = keyActions;
             currentKeyHold = readBounded(KEY_KEY_HOLD, KEY_HOLD_DEFAULT, 0, 1);
+            int storedAltNight = readBounded(KEY_ALT_NIGHT, AltScreenModule.MAP_COLOR_AUTO,
+                AltScreenModule.MAP_COLOR_DAY, AltScreenModule.MAP_COLOR_AUTO);
+            AltScreenModule.initClusterMapColor(storedAltNight);
             CarPlaySettingsServer.getInstance().start();
             publishDaemonSettings();
             CarplayBus.getInstance().sendStickyBinary(CarplayBus.CMD_UPMIX, new byte[]{(byte) currentLevel});
