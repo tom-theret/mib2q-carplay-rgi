@@ -141,6 +141,21 @@ int main(void)
     g_advert_ready = 1; g_advert_published = 1;
     alt_on_server_info(s, (void *)6);
     assert(g_alt_night_mode == 1);
+
+    /* Cluster showUI URL speed-limit toggle (CMD_ALT_CFG byte 3) */
+    alt_rgi_active_set(0);
+    alt_layout_set(ALT_LAYOUT_RIGHT);
+    alt_speed_limit_set(0);
+    assert(strstr(alt_cluster_url_for_mode(ALT_ZONE_FULLSCREEN), "showSpeedLimit=no") != NULL);
+    alt_speed_limit_set(1);
+    assert(strstr(alt_cluster_url_for_mode(ALT_ZONE_FULLSCREEN), "showSpeedLimit=yes") != NULL);
+    alt_rgi_active_set(1);
+    alt_url_mode_set(ALT_URL_MODE_MAP_WHEN_RGI);
+    assert(strstr(alt_cluster_url_for_mode(ALT_ZONE_FULLSCREEN), "/map?") != NULL);
+    assert(strstr(alt_cluster_url_for_mode(ALT_ZONE_FULLSCREEN), "showSpeedLimit=yes") != NULL);
+    alt_speed_limit_set(0);
+    alt_rgi_active_set(0);
+
     test_cluster_dict_properties();
     puts("altscreen_night_test: /info seeds until dio sets the mode, stale /info kept out + cluster properties PASS");
     return 0;

@@ -925,6 +925,7 @@ enum {
 static volatile int g_alt_user_enable = 1;
 static volatile int g_alt_url_mode = ALT_URL_MODE_MAP_WHEN_RGI;
 static volatile int g_alt_layout = ALT_LAYOUT_RIGHT;
+static volatile int g_alt_speed_limit = 0;
 
 static pthread_mutex_t g_alt_cfg_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t  g_alt_cfg_cond = PTHREAD_COND_INITIALIZER;
@@ -941,6 +942,8 @@ static void alt_layout_set(int v)
     if (v < ALT_LAYOUT_LEFT || v > ALT_LAYOUT_RIGHT) v = ALT_LAYOUT_RIGHT;
     __atomic_store_n(&g_alt_layout, v, __ATOMIC_RELEASE);
 }
+static int alt_speed_limit_get(void) { return __atomic_load_n(&g_alt_speed_limit, __ATOMIC_ACQUIRE); }
+static void alt_speed_limit_set(int v) { __atomic_store_n(&g_alt_speed_limit, v ? 1 : 0, __ATOMIC_RELEASE); }
 
 /* Wait briefly (<=300 ms, at most once per process) for Java's connect-time
  * sticky CMD_ALT_CFG replay over CarplayBus before /info or SETUP response. */
@@ -2921,26 +2924,32 @@ static void alt_kick_viewarea(uint32_t gen)
  *              topAligned in every zone. The root URL is "anyContent" and Maps keeps
  *              drawing its turn card + ETA there even with showETA=no (seen 2026-09-19);
  *              maneuvers and ETA come from BAP/KDK. */
-#define ALT_CLUSTER_URL_RGI_OFF_LEFT   "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no"
-#define ALT_CLUSTER_URL_RGI_OFF_CENTER "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no"
-#define ALT_CLUSTER_URL_RGI_OFF_RIGHT  "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no"
-#define ALT_CLUSTER_URL_RGI_ON         "maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no"
+#define ALT_CLUSTER_URL_RGI_OFF_LEFT      "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no"
+#define ALT_CLUSTER_URL_RGI_OFF_CENTER    "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no"
+#define ALT_CLUSTER_URL_RGI_OFF_RIGHT     "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no"
+#define ALT_CLUSTER_URL_RGI_ON            "maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no"
+
+#define ALT_CLUSTER_URL_RGI_OFF_LEFT_SL   "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=yes"
+#define ALT_CLUSTER_URL_RGI_OFF_CENTER_SL "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=yes"
+#define ALT_CLUSTER_URL_RGI_OFF_RIGHT_SL  "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=yes"
+#define ALT_CLUSTER_URL_RGI_ON_SL         "maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=yes"
 
 static const char *alt_cluster_url_for_mode(int mode)
 {
+    int sl = alt_speed_limit_get();
     if (alt_rgi_active_get() && alt_url_mode_get() == ALT_URL_MODE_MAP_WHEN_RGI) {
-        return ALT_CLUSTER_URL_RGI_ON;
+        return sl ? ALT_CLUSTER_URL_RGI_ON_SL : ALT_CLUSTER_URL_RGI_ON;
     }
     if (mode != ALT_ZONE_FULLSCREEN) {
-        return ALT_CLUSTER_URL_RGI_OFF_CENTER;
+        return sl ? ALT_CLUSTER_URL_RGI_OFF_CENTER_SL : ALT_CLUSTER_URL_RGI_OFF_CENTER;
     }
     switch (alt_layout_get()) {
     case ALT_LAYOUT_LEFT:
-        return ALT_CLUSTER_URL_RGI_OFF_LEFT;
+        return sl ? ALT_CLUSTER_URL_RGI_OFF_LEFT_SL : ALT_CLUSTER_URL_RGI_OFF_LEFT;
     case ALT_LAYOUT_CENTER:
-        return ALT_CLUSTER_URL_RGI_OFF_CENTER;
+        return sl ? ALT_CLUSTER_URL_RGI_OFF_CENTER_SL : ALT_CLUSTER_URL_RGI_OFF_CENTER;
     default:
-        return ALT_CLUSTER_URL_RGI_OFF_RIGHT;
+        return sl ? ALT_CLUSTER_URL_RGI_OFF_RIGHT_SL : ALT_CLUSTER_URL_RGI_OFF_RIGHT;
     }
 }
 
@@ -2998,17 +3007,20 @@ static void rgi_on_cmd(uint16_t type, uint8_t flags, const uint8_t *payload, uin
 
 static void cfg_on_cmd(uint16_t type, uint8_t flags, const uint8_t *payload, uint32_t len, void *ctx)
 {
-    int en, url_mode, layout;
+    int en, url_mode, layout, speed_limit;
     int url_changed, was_received;
     (void)type; (void)flags; (void)ctx;
     if (!payload || len < 3) return;
     en = payload[0] ? 1 : 0;
     url_mode = payload[1] ? 1 : 0;
     layout = (payload[2] <= 2) ? (int)payload[2] : ALT_LAYOUT_RIGHT;
-    url_changed = (url_mode != alt_url_mode_get()) || (layout != alt_layout_get());
+    speed_limit = (len >= 4 && payload[3]) ? 1 : 0;
+    url_changed = (url_mode != alt_url_mode_get()) || (layout != alt_layout_get())
+                  || (speed_limit != alt_speed_limit_get());
     alt_user_enable_set(en);
     alt_url_mode_set(url_mode);
     alt_layout_set(layout);
+    alt_speed_limit_set(speed_limit);
     pthread_mutex_lock(&g_alt_cfg_lock);
     was_received = g_alt_cfg_received;
     g_alt_cfg_received = 1;
@@ -3017,11 +3029,11 @@ static void cfg_on_cmd(uint16_t type, uint8_t flags, const uint8_t *payload, uin
     if (was_received && url_changed && en) {
         int rc = alt_show_ui_for_mode(0, alt_zone_mode_get(), "cfg-change");
         (void)rc;
-        LOG_WARN(LOG_MODULE, "alt: cfg enable=%d url_mode=%d layout=%d -> cluster url %s rc=%d%s",
-                 en, url_mode, layout, alt_cluster_url(), rc, ap_status(rc));
+        LOG_WARN(LOG_MODULE, "alt: cfg enable=%d url_mode=%d layout=%d speed_limit=%d -> cluster url %s rc=%d%s",
+                 en, url_mode, layout, speed_limit, alt_cluster_url(), rc, ap_status(rc));
     } else {
-        LOG_INFO(LOG_MODULE, "alt: cfg enable=%d url_mode=%d layout=%d%s",
-                 en, url_mode, layout, was_received ? "" : " (initial bus sync)");
+        LOG_INFO(LOG_MODULE, "alt: cfg enable=%d url_mode=%d layout=%d speed_limit=%d%s",
+                 en, url_mode, layout, speed_limit, was_received ? "" : " (initial bus sync)");
     }
 }
 

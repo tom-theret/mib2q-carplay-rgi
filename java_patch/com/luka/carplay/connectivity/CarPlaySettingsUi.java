@@ -87,6 +87,8 @@ public final class CarPlaySettingsUi {
      * TEL, RADIO (ConsoleKeyCarPlay.KEY_*), 0 = never set. */
     private static final int KEY_KEY_ACTION_BASE  = 1019;
     private static final int KEY_KEY_HOLD         = 1025;
+    /* 1026 reserved for VC MapColor (feat/vc-map-color). */
+    private static final int KEY_ALT_SPEED_LIMIT  = 1027;
 
     public static final int LEVEL_OFF = 0;
     public static final int LEVEL_NORMAL = 1;
@@ -111,6 +113,10 @@ public final class CarPlaySettingsUi {
     public static final int ALT_LAYOUT_CENTER = 1;
     public static final int ALT_LAYOUT_RIGHT = 2;
     public static final int ALT_LAYOUT_DEFAULT = ALT_LAYOUT_RIGHT;
+
+    public static final int ALT_SPEED_LIMIT_OFF = 0;
+    public static final int ALT_SPEED_LIMIT_ON = 1;
+    public static final int ALT_SPEED_LIMIT_DEFAULT = ALT_SPEED_LIMIT_OFF;
 
     public static final int RGI_ENABLED_OFF = 0;
     public static final int RGI_ENABLED_ON = 1;
@@ -162,6 +168,7 @@ public final class CarPlaySettingsUi {
      * ConsoleKeyCarPlay.KEY_* order (MENU, BACK, NAV, MEDIA, TEL, RADIO). */
     public static final int MODEL_KEY_ACTION_BASE  = 2500516;     // module 25, index 516..521
     public static final int MODEL_KEY_HOLD         = 2500522;     // module 25, index 522
+    public static final int MODEL_ALT_SPEED_LIMIT  = 2500523;     // module 25, index 523
 
     private static final int INDEX_SPATIAL          = MODEL_SPATIAL % 100000;
     private static final int INDEX_UPMIX            = MODEL_UPMIX % 100000;
@@ -177,6 +184,7 @@ public final class CarPlaySettingsUi {
     private static final int INDEX_CURSOR_SPEED     = MODEL_CURSOR_SPEED % 100000;
     private static final int INDEX_KEY_ACTION_BASE  = MODEL_KEY_ACTION_BASE % 100000;
     private static final int INDEX_KEY_HOLD         = MODEL_KEY_HOLD % 100000;
+    private static final int INDEX_ALT_SPEED_LIMIT  = MODEL_ALT_SPEED_LIMIT % 100000;
 
     private static final int DRAWER_CM_OPT        = 2500001;
     private static final int SCREEN_ABOUT_CARPLAY = 2500140;
@@ -198,6 +206,7 @@ public final class CarPlaySettingsUi {
     private static final int INTERNAL_ID_CURSOR_SPEED     = 2509924;
     private static final int INTERNAL_ID_KEY_ACTION_BASE  = 2509940;   // ..2509945
     private static final int INTERNAL_ID_KEY_HOLD         = 2509946;
+    private static final int INTERNAL_ID_ALT_SPEED_LIMIT  = 2509926;
     private static final int INTERNAL_ID_SEC_CONNECTION   = 2509930;
     private static final int INTERNAL_ID_SEC_AUDIO        = 2509931;
     private static final int INTERNAL_ID_SEC_CLUSTER      = 2509932;
@@ -264,7 +273,9 @@ public final class CarPlaySettingsUi {
     public static final int TEXT_KEY_ACTION_MEDIA       = 2501557;
     public static final int TEXT_KEY_ACTION_NOWPLAYING  = 2501558;
     public static final int TEXT_KEY_ACTION_PHONE       = 2501559;
-    private static final int TEXT_LAST                  = TEXT_KEY_ACTION_PHONE;
+    public static final int TEXT_ALT_SPEED_LIMIT        = 2501560;
+    public static final int TEXT_ALT_SPEED_LIMIT_HINT   = 2501561;
+    private static final int TEXT_LAST                  = TEXT_ALT_SPEED_LIMIT_HINT;
 
     /* Rows and choices in ConsoleKeyCarPlay.KEY_* / ACTION_* order; Off shares the UpMix text. */
     private static final int[] KEY_LABEL_TEXTS = new int[]{
@@ -333,7 +344,9 @@ public final class CarPlaySettingsUi {
         "Maps",
         "Media App",
         "Now Playing",
-        "Phone"
+        "Phone",
+        "Speed Limit on Cluster",
+        "Show Apple Maps speed limit sign on the instrument cluster"
     };
 
     private static final int[] SUBMENU_BITMAPS = new int[]{39, 39, 39, 39};
@@ -355,10 +368,12 @@ public final class CarPlaySettingsUi {
     private static volatile ChoiceModel cursorSpeedModel;
     private static final ChoiceModel[] keyActionModels = new ChoiceModel[ConsoleKeyCarPlay.KEY_COUNT];
     private static volatile ChoiceModel keyHoldModel;
+    private static volatile ChoiceModel altSpeedLimitModel;
 
     private static volatile MenuItemController spatialMenuItem;
     private static volatile MenuItemController upmixMenuItem;
     private static volatile MenuItemController altLayoutMenuItem;
+    private static volatile MenuItemController altSpeedLimitMenuItem;
     private static volatile MenuItemController altUrlMenuItem;
     private static volatile MenuItemController rgiFarMenuItem;
     private static volatile MenuItemController wifiInternetMenuItem;
@@ -378,12 +393,14 @@ public final class CarPlaySettingsUi {
     private static volatile int pendingWifiInternet    = WIFI_INTERNET_DEFAULT;
     private static volatile int pendingCursorSpeed     = CURSOR_SPEED_DEFAULT;
     private static volatile int pendingKeyHold         = KEY_HOLD_DEFAULT;
+    private static volatile int pendingAltSpeedLimit   = ALT_SPEED_LIMIT_DEFAULT;
 
     private static volatile int currentSpatial         = SPATIAL_DEFAULT;
     private static volatile int currentLevel           = LEVEL_NORMAL;
     private static volatile int currentAltScreen       = ALTSCREEN_DEFAULT;
     private static volatile int currentAltUrl          = ALT_URL_DEFAULT;
     private static volatile int currentAltLayout       = ALT_LAYOUT_DEFAULT;
+    private static volatile int currentAltSpeedLimit   = ALT_SPEED_LIMIT_DEFAULT;
     private static volatile int currentRgiEnabled      = RGI_ENABLED_DEFAULT;
     private static volatile int currentRgiFar          = RGI_FAR_DEFAULT;
     private static volatile int currentWirelessCarPlay = WIRELESS_CARPLAY_DEFAULT;
@@ -538,14 +555,19 @@ public final class CarPlaySettingsUi {
         return CURSOR_SPEED_GAINS[idx];
     }
 
-    /** Send active AltScreen enable, URL policy, and card placement to the C hook. */
+    /** Send active AltScreen enable, URL policy, card placement, and speed-limit policy to the C hook. */
     public static boolean sendAltConfigToHook() {
         byte[] payload = new byte[]{
             (byte) currentAltScreen,
             (byte) currentAltUrl,
-            (byte) currentAltLayout
+            (byte) currentAltLayout,
+            (byte) currentAltSpeedLimit
         };
         return CarplayBus.getInstance().sendStickyBinary(CarplayBus.CMD_ALT_CFG, payload);
+    }
+
+    public static boolean isAltSpeedLimitEnabled() {
+        return currentAltSpeedLimit == ALT_SPEED_LIMIT_ON;
     }
 
     /** Push current wireless/SI settings + HFP + MMI standby state to wireless-daemon over TCP :19811. */
@@ -603,6 +625,7 @@ public final class CarPlaySettingsUi {
                     FlushValuesDict.register(NAMESPACE, KEY_KEY_ACTION_BASE + k);
                 }
                 FlushValuesDict.register(NAMESPACE, KEY_KEY_HOLD);
+                FlushValuesDict.register(NAMESPACE, KEY_ALT_SPEED_LIMIT);
             } catch (Throwable t) {
                 Log.w(TAG, "flush key not registered: " + t);
             }
@@ -623,6 +646,7 @@ public final class CarPlaySettingsUi {
             currentAltScreen = readBounded(KEY_ALTSCREEN, ALTSCREEN_DEFAULT, 0, 1);
             currentAltUrl = readBounded(KEY_ALT_URL, ALT_URL_DEFAULT, 0, 1);
             currentAltLayout = readBounded(KEY_ALT_LAYOUT, ALT_LAYOUT_DEFAULT, 0, 2);
+            currentAltSpeedLimit = readBounded(KEY_ALT_SPEED_LIMIT, ALT_SPEED_LIMIT_DEFAULT, 0, 1);
             currentRgiEnabled = readBounded(KEY_RGI_ENABLED, RGI_ENABLED_DEFAULT, 0, 1);
             currentRgiFar = readBounded(KEY_RGI_FAR, RGI_FAR_DEFAULT, 0, 1);
             currentWirelessCarPlay = readBounded(KEY_WIRELESS_CARPLAY, WIRELESS_CARPLAY_DEFAULT, 0, 1);
@@ -647,6 +671,7 @@ public final class CarPlaySettingsUi {
             showAltScreen(currentAltScreen);
             showAltUrl(currentAltUrl);
             showAltLayout(currentAltLayout);
+            showAltSpeedLimit(currentAltSpeedLimit);
             showRgiEnabled(currentRgiEnabled);
             showRgiFar(currentRgiFar);
             showWirelessCarPlay(currentWirelessCarPlay);
@@ -823,6 +848,15 @@ public final class CarPlaySettingsUi {
         Log.i(TAG, "selected key hold " + v);
     }
 
+    /** The user toggled Speed Limit on Cluster (0=Off, 1=On) in CarPlay settings. */
+    public static void selectAltSpeedLimit(int enabled) {
+        int v = enabled != 0 ? ALT_SPEED_LIMIT_ON : ALT_SPEED_LIMIT_OFF;
+        currentAltSpeedLimit = v;
+        storeKey(KEY_ALT_SPEED_LIMIT, v);
+        sendAltConfigToHook();
+        Log.i(TAG, "selected alt speed limit " + (v == ALT_SPEED_LIMIT_ON ? "on" : "off"));
+    }
+
     static void syncMenuEnabledStates() {
         try {
             boolean wirelessOn = (currentWirelessCarPlay != 0);
@@ -832,6 +866,8 @@ public final class CarPlaySettingsUi {
             if (wifiInetItem != null) wifiInetItem.setEnabled(wirelessOn);
             MenuItemController layoutItem = altLayoutMenuItem;
             if (layoutItem != null) layoutItem.setEnabled(clusterOn);
+            MenuItemController speedLimitItem = altSpeedLimitMenuItem;
+            if (speedLimitItem != null) speedLimitItem.setEnabled(clusterOn);
             MenuItemController urlItem = altUrlMenuItem;
             if (urlItem != null) urlItem.setEnabled(clusterOn && rgiOn);
             MenuItemController farItem = rgiFarMenuItem;
@@ -1104,6 +1140,14 @@ public final class CarPlaySettingsUi {
         } catch (Throwable t) { /* UI mirror only */ }
     }
 
+    public static void showAltSpeedLimit(int enabled) {
+        try {
+            int v = enabled != 0 ? ALT_SPEED_LIMIT_ON : ALT_SPEED_LIMIT_OFF;
+            pendingAltSpeedLimit = v;
+            ChoiceModel m = altSpeedLimitModel;
+            if (m != null) m.setValue(v);
+        } catch (Throwable t) { /* UI mirror only */ }
+    }
     static final class Bank extends ConnectivityModelBank {
         private static final int[] EXTRA_MODELS = new int[]{
             MODEL_SPATIAL, MODEL_UPMIX, MODEL_ALTSCREEN, MODEL_ALT_URL,
@@ -1112,11 +1156,11 @@ public final class CarPlaySettingsUi {
             MODEL_TOUCHPAD_MODE, MODEL_WIFI_INTERNET, MODEL_CURSOR_SPEED,
             MODEL_KEY_ACTION_BASE, MODEL_KEY_ACTION_BASE + 1, MODEL_KEY_ACTION_BASE + 2,
             MODEL_KEY_ACTION_BASE + 3, MODEL_KEY_ACTION_BASE + 4, MODEL_KEY_ACTION_BASE + 5,
-            MODEL_KEY_HOLD
+            MODEL_KEY_HOLD, MODEL_ALT_SPEED_LIMIT
         };
 
         Bank() {
-            int need = INDEX_KEY_HOLD + 1;
+            int need = INDEX_ALT_SPEED_LIMIT + 1;
             if (this.models.length < need) {
                 HMIModel[] grown = new HMIModel[need];
                 System.arraycopy(this.models, 0, grown, 0, this.models.length);
@@ -1371,6 +1415,23 @@ public final class CarPlaySettingsUi {
                 m.setValue(pendingKeyHold);
                 this.models[i] = m;
                 keyHoldModel = m;
+                return;
+            }
+            if (i == INDEX_ALT_SPEED_LIMIT) {
+                if (this.models[i] != null) return;
+                final ChoiceModel m = new ChoiceModel(MODEL_ALT_SPEED_LIMIT);
+                m.setChoiceListener(new DefaultChoiceListener() {
+                    public void itemSelected(int id, int value, int unused, int terminal) {
+                        try {
+                            int v = value != 0 ? ALT_SPEED_LIMIT_ON : ALT_SPEED_LIMIT_OFF;
+                            m.setValue(v);
+                            selectAltSpeedLimit(v);
+                        } catch (Throwable t) { /* never into the HMI thread */ }
+                    }
+                });
+                m.setValue(pendingAltSpeedLimit);
+                this.models[i] = m;
+                altSpeedLimitModel = m;
                 return;
             }
             super.createModel(i);
@@ -1658,6 +1719,12 @@ public final class CarPlaySettingsUi {
             registerScreenView(screen, MODEL_ALT_LAYOUT, altLayoutItem);
             menu.addWithPosition(altLayoutItem, pos++);
             altLayoutMenuItem = altLayoutItem;
+
+            MenuItemController altSpeedLimitItem = createCheckboxItem(terminal, MODEL_ALT_SPEED_LIMIT,
+                TEXT_ALT_SPEED_LIMIT, TEXT_ALT_SPEED_LIMIT_HINT, INTERNAL_ID_ALT_SPEED_LIMIT);
+            registerScreenView(screen, MODEL_ALT_SPEED_LIMIT, altSpeedLimitItem);
+            menu.addWithPosition(altSpeedLimitItem, pos++);
+            altSpeedLimitMenuItem = altSpeedLimitItem;
 
             MenuItemController rgiEnabledItem = createCheckboxItem(terminal, MODEL_RGI_ENABLED,
                 TEXT_RGI_ENABLED, TEXT_RGI_ENABLED_HINT, INTERNAL_ID_RGI_ENABLED);
