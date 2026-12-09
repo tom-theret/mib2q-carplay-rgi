@@ -51,7 +51,7 @@ Variant legend: `S` Std, `H` HighPrem, `M` MMIKombi, `MH` MMIKombiHUD; `All` = a
 | 40 | 0x28 | TrafficBlock_Indication | property | S/H/MH | `updateTrafficBlockIndication(symbol)` | TMC icon | stock |
 | 41 | 0x29 | GetNextListPos | method | S/H | none | list paging | framework |
 | 42 | 0x2A | NB_Speller | method | none | none | nav book speller | not advertised |
-| 43 | 0x2B | MapColorAndType | property/SetGet | H | `updateMapColor/Type`, `updateSupportedMapTypes` | stock map colour / type | stock; does not touch the CarPlay map |
+| 43 | 0x2B | MapColorAndType | property/SetGet | H | `updateMapColor/Type`, `updateSupportedMapTypes` | stock map colour / type | `updateMapColor` cached, CarPlay-owned while CarPlay owns the cluster (`0=day, 1=night, 2=auto` via `CMD_ALT_NIGHT`), restored after; map type and `supportedMapTypes` stay stock |
 | 44 | 0x2C | MapViewAndOrientation | property/SetGet | H | `updateMapView`, `updateSupportedMapViews`, `updateMapVisibility`, `updateMapOrientation` | stock map view / visibility | stock; its incoming visibility drives KDK opacity |
 | 45 | 0x2D | MapScale | property/SetGet | H | `updateMapScale(auto, enabled, value, unit, intersection)` | scale / auto-zoom; wheel SetGet | cached, hidden while CarPlay owns the cluster, restored after |
 | 46 | 0x2E | DestinationInfo | property | All | `updateDestinationInfo(info)` | destination details | CarPlay during RGI |
@@ -75,11 +75,13 @@ Variant legend: `S` Std, `H` HighPrem, `M` MMIKombi, `MH` MMIKombiHUD; `All` = a
 | Session altScreen availability | 15 | While plane 99 owns the cluster, stock `showInitializingScreen` is deferred and `hideInitializingScreen` reasserted; on release the latest request is replayed and `ClusterService` recomputes. This covers `appIsReady` only and did not stop the NA screen (owner, 2026-09-23); the September clamp was removed; the October 18 candidate overrides INITIALIZING only for an applied CarPlay context with a ready renderer, BAP up, power on and no software download; host tests pass, HU validation is pending ([Nav Initializing Screen](NAV_INITIALIZING_SCREEN.md)) |
 | CarPlay exclusive during takeover | 17, 18, 23, 24, 39, 49, 55 | `GatedCombiService` drops stock writes; `BAPBridge` publishes |
 | CarPlay exclusive only during active RGI | 19, 20, 21, 22, 46 | stock route text and trip output allowed again for `CP && !RGI` |
-| Suppressed native-map decorations | 45, 47 | stock value cached; hidden status sent (`updateMapScale(15, false, 0xFFFF, 0xFF, false)`, `updateAltitude(0x7FFF, 2)`); restored on release |
-| Left stock-owned | 16, 25, 29, 30, 33, 36, 38, 40, 43, 44, 48, 50, 53, 54, 56 | avoid disturbing native navigation and menus |
+| Suppressed / gated native-map overlays | 43 (colour), 45, 47 | stock value cached; CarPlay map colour (`0=day, 1=night, 2=auto`) and hidden scale/altitude (`updateMapScale(15, false, 0xFFFF, 0xFF, false)`, `updateAltitude(0x7FFF, 2)`) sent while active; restored on release |
+| Left stock-owned | 16, 25, 29, 30, 33, 36, 38, 40, 43 (type), 44, 48, 50, 53, 54, 56 | avoid disturbing native navigation and menus |
 | Framework / command plumbing | 1-4, 26-28, 31, 32, 34, 35, 37, 41, 42, 51, 52 | not UI setters |
 
 The FctID 45 SetGet from the cluster carries the steering-wheel roller steps. While CarPlay owns the cluster, `AltScreenCombiBAPListener.setMapScale` turns them into `CMD_ALT_ZOOM` for the phone and ACKs with the unchanged native scale; `setMapScaleSetting` (auto-zoom) is swallowed. `[code]` (`java_patch/de/audi/tghu/navi/app/cluster/AltScreenCombiBAPListener.java:62-79`)
+
+The FctID 43 colour SetGet from the VC Map side menu (`0=day`, `1=night`, `2=auto`) is similarly intercepted by `AltScreenCombiBAPListener.setMapColor` while `AltScreenModule.isClusterMapActive()` is true: it sends `CMD_ALT_NIGHT` (`0x011F`) to `hook/altscreen/altscreen_hook.c` (which overrides only the cluster `setNightMode` and leaves the main screen on stock car night mode), ACKs via `GatedCombiService.setCarplayMapColor`, and restores the cached stock map colour on release. `[code]` (`java_patch/de/audi/tghu/navi/app/cluster/AltScreenCombiBAPListener.java:81-89`, `java_patch/com/luka/carplay/rgd/GatedCombiService.java`)
 
 The native [input scheduler](../altscreen-and-video/ALTSCREEN_INPUT_COMMANDS.md)
 paces and bounds the semantic zoom after this BAP reply; command scheduling does
