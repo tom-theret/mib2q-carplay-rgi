@@ -81,6 +81,10 @@ connection. [Wired measurements](docs/altscreen-and-video/WIRED_PERFORMANCE_2026
 
 #### Day and night map views
 
+Use the Virtual Cockpit map side menu (**Map colour → Day / Night / Automatic**) to choose the
+cluster map appearance independently of the centre screen and the factory Audi map. The choice is
+remembered across restarts; **Automatic** follows the car's day/night sensor.
+
 <p align="center">
   <img src="assets/gallery/vc_day_nav.jpeg" alt="Daytime CarPlay navigation on the instrument cluster" width="46%" />
   <img src="assets/gallery/vc_night_nav.jpeg" alt="Night navigation on the instrument cluster" width="44%" />
