@@ -141,7 +141,18 @@ int main(void)
     g_advert_ready = 1; g_advert_published = 1;
     alt_on_server_info(s, (void *)6);
     assert(g_alt_night_mode == 1);
+
+    /* VC map color override: day / night / auto */
+    assert(alt_effective_cluster_night_mode() == 1);
+    g_alt_night_override = ALT_NIGHT_DAY;
+    assert(alt_effective_cluster_night_mode() == 0);
+    g_alt_night_mode = 0;
+    g_alt_night_override = ALT_NIGHT_NIGHT;
+    assert(alt_effective_cluster_night_mode() == 1);
+    g_alt_night_override = ALT_NIGHT_AUTO;
+    assert(alt_effective_cluster_night_mode() == 0);
+
     test_cluster_dict_properties();
-    puts("altscreen_night_test: /info seeds until dio sets the mode, stale /info kept out + cluster properties PASS");
+    puts("altscreen_night_test: /info seeds until dio sets the mode, stale /info kept out + VC override + cluster properties PASS");
     return 0;
 }

@@ -97,6 +97,13 @@ public final class AltScreenModule implements Module, CarplayBus.Listener {
      * lifecycle.  Once CarPlay intends to own terminal 1 we always consume the event,
      * even if the bus is momentarily reconnecting.
      */
+    /* VC MapColorAndType (FctID 43) override for CarPlay cluster map:
+     * 0 = day, 1 = night, 2 = auto (follow car nightMode). */
+    public static final int MAP_COLOR_DAY   = 0;
+    public static final int MAP_COLOR_NIGHT = 1;
+    public static final int MAP_COLOR_AUTO  = 2;
+    private static volatile int clusterMapColor = MAP_COLOR_AUTO;
+
     public static boolean consumeSteeringWheelScale(int steps) {
         if (!isClusterMapActive()) return false;
 
@@ -108,6 +115,27 @@ public final class AltScreenModule implements Module, CarplayBus.Listener {
             Log.i(TAG, "MFL roller -> altScreen zoom step=" + steps + " queued=" + ok);
         }
         return true;
+    }
+
+    /**
+     * Consume the instrument-cluster MapColorAndType (FctID 43) selection from the
+     * VC Map side menu (0=day, 1=night, 2=auto). Targets only the cluster display
+     * via CMD_ALT_NIGHT and leaves the hidden stock Audi map untouched.
+     */
+    public static boolean consumeClusterMapColor(int color) {
+        if (!isClusterMapActive()) return false;
+        if (color < MAP_COLOR_DAY || color > MAP_COLOR_AUTO) return false;
+        clusterMapColor = color;
+        sendClusterMapColor("vc-menu");
+        AltScreenNavStatusGate.setCarplayMapColor(color);
+        return true;
+    }
+
+    private static void sendClusterMapColor(String reason) {
+        int color = clusterMapColor;
+        byte[] payload = new byte[]{ (byte) color };
+        boolean ok = CarplayBus.getInstance().sendBinary(CarplayBus.CMD_ALT_NIGHT, payload);
+        Log.i(TAG, "VC map color -> altScreen mode=" + color + " reason=" + reason + " queued=" + ok);
     }
 
     /** True while CarPlay's map stream (plane 99, ctx 80/81) is intended for the cluster. */
@@ -309,6 +337,7 @@ public final class AltScreenModule implements Module, CarplayBus.Listener {
         if (type == CarplayBus.EVT_HELLO) {
             com.luka.carplay.connectivity.CarPlaySettingsUi.sendAltConfigToHook();
             sendViewAreaMode("hook-hello");
+            sendClusterMapColor("hook-hello");
             synchronized (LOCK) { sendRgiStateLocked(); }
         } else if (type == CarplayBus.CMD_ALT_ZONE_ACK && payload != null && len >= 5) {
             int mode = payload[0] & 0xff;

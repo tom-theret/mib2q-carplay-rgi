@@ -69,6 +69,7 @@ public final class CarplayBus {
     public static final int CMD_PINCH_INPUT    = 0x011C;   /* binary: [u32 BE tok][u8 op][4*u16 LE] */
     public static final int CMD_CURSOR_STATE   = 0x011D;   /* binary: [u8 flags][u16 LE x][u16 LE y][u8 alpha][4B rsvd=0] */
     /* 0x011E reserved (formerly CMD_CURSOR_MAGNET). */
+    public static final int CMD_ALT_NIGHT      = 0x011F;   /* [u8 mode: 0=day, 1=night, 2=auto] VC map color */
 
     public interface Listener {
         void onFrame(int type, int flags, byte[] payload, int len);

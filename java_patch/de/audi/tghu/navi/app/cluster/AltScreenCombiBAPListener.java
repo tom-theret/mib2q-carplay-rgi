@@ -77,4 +77,14 @@ public final class AltScreenCombiBAPListener extends CombiBAPListener {
         }
         super.setMapScaleSetting(setting);
     }
+
+    public void setMapColor(int color) {
+        if (AltScreenModule.isClusterMapActive()) {
+            /* VC Map side-menu color (0=day, 1=night, 2=auto): target only the
+             * CarPlay cluster map without mutating the hidden stock Audi map. */
+            AltScreenModule.consumeClusterMapColor(color);
+            return;
+        }
+        super.setMapColor(color);
+    }
 }

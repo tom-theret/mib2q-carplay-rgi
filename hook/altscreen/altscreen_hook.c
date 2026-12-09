@@ -136,8 +136,20 @@ static uint32_t        g_advert_sequence;
  * requestNightMode (dio 0x167ccc): once dio has set the mode for a session, that
  * session's later /info must not overwrite it (issue #40: main day, cluster night). */
 static volatile int g_alt_night_mode;
+#define ALT_NIGHT_DAY   0
+#define ALT_NIGHT_NIGHT 1
+#define ALT_NIGHT_AUTO  2
+static volatile int g_alt_night_override = ALT_NIGHT_AUTO;
+
+static int alt_effective_cluster_night_mode(void)
+{
+    int ov = g_alt_night_override;
+    if (ov == ALT_NIGHT_DAY) return 0;
+    if (ov == ALT_NIGHT_NIGHT) return 1;
+    return g_alt_night_mode ? 1 : 0;
+}
 static void *volatile g_alt_night_dio_session;
-static void advert_apply_night_locked(int night);
+static void advert_apply_night_locked(int mainNight, int clusterNight);
 static int alt_zone_mode_get(void);
 static const char *alt_cluster_url(void);
 static const char *alt_cluster_url_for_mode(int mode);
@@ -1159,8 +1171,9 @@ static void alt_on_server_info(void *session, void *info)
                  * subsequent /info dictionaries may still retain it. Runtime
                  * night changes are carried by the generation-scoped command. */
                 if (!g_advert_published) {
-                    advert_apply_night_locked(infoNight);
-                    g_advert_night_mode = infoNight;
+                    int clusterNight = alt_effective_cluster_night_mode();
+                    advert_apply_night_locked(infoNight, clusterNight);
+                    g_advert_night_mode = clusterNight;
                 }
                 cf_dictset(info, fk, fv);
                 cf_dictset(info, dk, dv);
@@ -1255,14 +1268,15 @@ static fn_cfarr_count_t     cf_arrcount;
 static fn_cfarr_getidx_t    cf_arridx;
 
 /* advert_lock is held. Keep the retained display tree consistent with the
- * authoritative top-level nightMode from the same /info response. */
-static void advert_apply_night_locked(int night)
+ * authoritative top-level nightMode from the same /info response for display 0
+ * (main) and the effective VC night override for display 1+ (cluster). */
+static void advert_apply_night_locked(int mainNight, int clusterNight)
 {
     long i;
     if (!g_advert_displays || !cf_arrcount || !cf_arridx) return;
     for (i = 0; i < cf_arrcount(g_advert_displays); ++i) {
         void *display = cf_arridx(g_advert_displays, i);
-        if (display) set_i64(display, "nightMode", night ? 1 : 0);
+        if (display) set_i64(display, "nightMode", (i == 0 ? mainNight : clusterNight) ? 1 : 0);
     }
 }
 
@@ -1721,7 +1735,7 @@ static void alt_recv_loop(altslot_t *slot, int fd, uint32_t av_gen)
             if (is_idr && !stream_has_idr) {
                 int adv_night = -1, adv_zone = -1;
                 int have_adv = advert_published_state(slot->session, &adv_night, &adv_zone);
-                int cur_night = g_alt_night_mode ? 1 : 0;
+                int cur_night = alt_effective_cluster_night_mode();
                 int cur_zone = alt_zone_mode_get();
                 stream_has_idr = 1;
                 LOG_INFO(LOG_MODULE,
@@ -2794,7 +2808,7 @@ HOOK_EXPORT int AirPlayReceiverSessionSetNightMode(void *session, int night,
     g_alt_night_mode = night ? 1 : 0;
     g_alt_night_dio_session = session;   /* this session's /info no longer seeds it */
     rc = real(session, night, completion, context);
-    if (env_on("ALTSCREEN_HANDLE_ALT")) {
+    if (env_on("ALTSCREEN_HANDLE_ALT") && g_alt_night_override == ALT_NIGHT_AUTO) {
         uint32_t gen = alt_generation_for_session(session);
         if (gen)
             clusterRc = alt_send_cluster_night_mode(gen, g_alt_night_mode,
@@ -2802,9 +2816,32 @@ HOOK_EXPORT int AirPlayReceiverSessionSetNightMode(void *session, int night,
     }
 
     LOG_INFO(LOG_MODULE,
-             "AirPlayReceiverSessionSetNightMode night=%d stock_rc=%d%s cluster_rc=%d%s",
-             g_alt_night_mode, rc, ap_status(rc), clusterRc, ap_status(clusterRc));
+             "AirPlayReceiverSessionSetNightMode night=%d override=%d stock_rc=%d%s cluster_rc=%d%s",
+             g_alt_night_mode, g_alt_night_override, rc, ap_status(rc), clusterRc, ap_status(clusterRc));
     return rc; /* a cluster-only failure must never break stock main CarPlay */
+}
+
+/* VC MapColorAndType (FctID 43) -> cluster-only night mode override.
+ * 0 = day, 1 = night, 2 = auto (follow car AirPlayReceiverSessionSetNightMode). */
+static void night_on_cmd(uint16_t type, uint8_t flags, const uint8_t *payload,
+                         uint32_t len, void *ctx)
+{
+    int mode, eff, rc = kNotFoundErr;
+    uint32_t gen;
+    (void)type; (void)flags; (void)ctx;
+    if (!payload || len < 1) return;
+    mode = (int)payload[0];
+    if (mode != ALT_NIGHT_DAY && mode != ALT_NIGHT_NIGHT && mode != ALT_NIGHT_AUTO)
+        return;
+    g_alt_night_override = mode;
+    eff = alt_effective_cluster_night_mode();
+    if (env_on("ALTSCREEN_HANDLE_ALT")) {
+        gen = alt_generation_for_session(NULL);
+        if (gen)
+            rc = alt_send_cluster_night_mode(gen, eff, "vc-menu");
+    }
+    LOG_INFO(LOG_MODULE, "cluster night override=%d effective=%d rc=%d%s",
+             mode, eff, rc, ap_status(rc));
 }
 
 /* Steering-wheel MapScale -> cluster-only map zoom.
@@ -3111,7 +3148,8 @@ static void altscreen_init(void)
     bus_on(CMD_ALT_ZONE, zone_on_cmd, NULL);
     bus_on(CMD_ALT_RGI, rgi_on_cmd, NULL);
     bus_on(CMD_ALT_CFG, cfg_on_cmd, NULL);
-    LOG_INFO(LOG_MODULE, "AltScreen injector loaded (control negotiation + self-contained stream 111; cluster ZOOM/ZONE/RGI registered; NIGHT mirrored from stock /info + SetNightMode)");
+    bus_on(CMD_ALT_NIGHT, night_on_cmd, NULL);
+    LOG_INFO(LOG_MODULE, "AltScreen injector loaded (control negotiation + self-contained stream 111; cluster ZOOM/ZONE/RGI/NIGHT registered; NIGHT mirrored from stock /info + SetNightMode)");
 }
 
 static void altscreen_shutdown(void)
