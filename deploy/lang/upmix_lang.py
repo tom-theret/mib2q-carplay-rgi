@@ -816,6 +816,8 @@ CM_TEXTS = {
 # 57: TEXT_KEY_ACTION_MEDIA       (2501557)
 # 58: TEXT_KEY_ACTION_NOWPLAYING  (2501558)
 # 59: TEXT_KEY_ACTION_PHONE       (2501559)
+# 60: TEXT_ALT_SPEED_LIMIT        (2501560)
+# 61: TEXT_ALT_SPEED_LIMIT_HINT   (2501561)
 # Every language of CM_TEXTS has its own list here: a language missing from this table used to
 # show these rows in English beside its translated ones (#126).
 CM_TEXTS_EXTRA = {
@@ -855,6 +857,8 @@ CM_TEXTS_EXTRA = {
         "Media App",
         "Now Playing",
         "Phone",
+        "Speed Limit on Cluster",
+        "Show Apple Maps speed limit on the cluster map (not recommended with factory VZE)",
     ],
     "de": [
         "Kabelloses CarPlay",
@@ -892,6 +896,8 @@ CM_TEXTS_EXTRA = {
         "Medien-App",
         "Aktuelle Wiedergabe",
         "Telefon",
+        "Tempolimit im Kombiinstrument",
+        "Apple-Karten-Tempolimit auf der Karte anzeigen (nicht empfohlen bei werkseitiger VZE)",
     ],
     "ru": [
         "\u0411\u0435\u0441\u043f\u0440\u043e\u0432\u043e\u0434\u043d\u043e\u0439 CarPlay",
@@ -929,6 +935,8 @@ CM_TEXTS_EXTRA = {
         "\u041c\u0435\u0434\u0438\u0430\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435",
         "\u0418\u0441\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f",
         "\u0422\u0435\u043b\u0435\u0444\u043e\u043d",
+        "\u041e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d\u0438\u0435 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 \u043d\u0430 \u043f\u0430\u043d\u0435\u043b\u0438",
+        "\u041f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0442\u044c \u0437\u043d\u0430\u043a \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 Apple Maps \u043d\u0430 \u043a\u0430\u0440\u0442\u0435 (\u043d\u0435 \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0443\u0435\u0442\u0441\u044f \u043f\u0440\u0438 \u0448\u0442\u0430\u0442\u043d\u043e\u0439 VZE)",
     ],
     "uk": [
         "\u0411\u0435\u0437\u0434\u0440\u043e\u0442\u043e\u0432\u0438\u0439 CarPlay",
@@ -966,6 +974,8 @@ CM_TEXTS_EXTRA = {
         "\u041c\u0435\u0434\u0456\u0430\u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0430",
         "\u0417\u0430\u0440\u0430\u0437 \u0433\u0440\u0430\u0454",
         "\u0422\u0435\u043b\u0435\u0444\u043e\u043d",
+        "\u041e\u0431\u043c\u0435\u0436\u0435\u043d\u043d\u044f \u0448\u0432\u0438\u0434\u043a\u043e\u0441\u0442\u0456 \u043d\u0430 \u043f\u0430\u043d\u0435\u043b\u0456",
+        "\u041f\u043e\u043a\u0430\u0437\u0443\u0432\u0430\u0442\u0438 \u0437\u043d\u0430\u043a \u0448\u0432\u0438\u0434\u043a\u043e\u0441\u0442\u0456 Apple Maps \u043d\u0430 \u043a\u0430\u0440\u0442\u0456 (\u043d\u0435 \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0443\u0454\u0442\u044c\u0441\u044f \u0437\u0456 \u0448\u0442\u0430\u0442\u043d\u043e\u044e VZE)",
     ],
     "ar": [
         "CarPlay \u0644\u0627\u0633\u0644\u0643\u064a",
@@ -1003,6 +1013,8 @@ CM_TEXTS_EXTRA = {
         "\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0648\u0633\u0627\u0626\u0637",
         "\u0642\u064a\u062f \u0627\u0644\u062a\u0634\u063a\u064a\u0644",
         "\u0627\u0644\u0647\u0627\u062a\u0641",
+        "\u062d\u062f \u0627\u0644\u0633\u0631\u0639\u0629 \u0639\u0644\u0649 \u0644\u0648\u062d\u0629 \u0627\u0644\u0639\u062f\u0627\u062f\u0627\u062a",
+        "\u0639\u0631\u0636 \u062d\u062f \u0627\u0644\u0633\u0631\u0639\u0629 \u0645\u0646 \u062e\u0631\u0627\u0626\u0637 Apple \u0639\u0644\u0649 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 (\u063a\u064a\u0631 \u0645\u0648\u0635\u0649 \u0628\u0647 \u0645\u0639 \u0646\u0638\u0627\u0645 VZE \u0627\u0644\u0623\u0635\u0644\u064a)",
     ],
     "cs": [
         "Bezdr\u00e1tov\u00fd CarPlay",
@@ -1040,6 +1052,8 @@ CM_TEXTS_EXTRA = {
         "Aplikace m\u00e9di\u00ed",
         "Pr\u00e1v\u011b hraje",
         "Telefon",
+        "Rychlostn\u00ed limit v p\u0159\u00edstrojov\u00e9m \u0161t\u00edtu",
+        "Zobrazit limit rychlosti Apple Maps na map\u011b (nedoporu\u010duje se s tov\u00e1rn\u00ed VZE)",
     ],
     "da": [
         "Tr\u00e5dl\u00f8s CarPlay",
@@ -1077,6 +1091,8 @@ CM_TEXTS_EXTRA = {
         "Medieapp",
         "Afspiller nu",
         "Telefon",
+        "Hastighedsgr\u00e6nse i instrumentpanelet",
+        "Vis Apple Maps-hastighedsgr\u00e6nse p\u00e5 kortet (anbefales ikke med fabriks-VZE)",
     ],
     "el": [
         "\u0391\u03c3\u03cd\u03c1\u03bc\u03b1\u03c4\u03bf CarPlay",
@@ -1114,6 +1130,8 @@ CM_TEXTS_EXTRA = {
         "\u0395\u03c6\u03b1\u03c1\u03bc\u03bf\u03b3\u03ae \u03c0\u03bf\u03bb\u03c5\u03bc\u03ad\u03c3\u03c9\u03bd",
         "\u03a0\u03b1\u03af\u03b6\u03b5\u03b9 \u03c4\u03ce\u03c1\u03b1",
         "\u03a4\u03b7\u03bb\u03ad\u03c6\u03c9\u03bd\u03bf",
+        "\u038c\u03c1\u03b9\u03bf \u03c4\u03b1\u03c7\u03cd\u03c4\u03b7\u03c4\u03b1\u03c2 \u03c3\u03c4\u03bf\u03bd \u03c0\u03af\u03bd\u03b1\u03ba\u03b1 \u03bf\u03c1\u03b3\u03ac\u03bd\u03c9\u03bd",
+        "\u0395\u03bc\u03c6\u03ac\u03bd\u03b9\u03c3\u03b7 \u03bf\u03c1\u03af\u03bf\u03c5 \u03c4\u03b1\u03c7\u03cd\u03c4\u03b7\u03c4\u03b1\u03c2 Apple Maps \u03c3\u03c4\u03bf\u03bd \u03c7\u03ac\u03c1\u03c4\u03b7 (\u03b4\u03b5\u03bd \u03c3\u03c5\u03bd\u03b9\u03c3\u03c4\u03ac\u03c4\u03b1\u03b9 \u03bc\u03b5 \u03b5\u03c1\u03b3\u03bf\u03c3\u03c4\u03b1\u03c3\u03b9\u03b1\u03ba\u03cc VZE)",
     ],
     "es": [
         "CarPlay inal\u00e1mbrico",
@@ -1151,6 +1169,8 @@ CM_TEXTS_EXTRA = {
         "App multimedia",
         "Ahora suena",
         "Tel\u00e9fono",
+        "L\u00edmite de velocidad en el cuadro",
+        "Mostrar l\u00edmite de velocidad de Apple Maps en el mapa (no recomendado con VZE de serie)",
     ],
     "fi": [
         "Langaton CarPlay",
@@ -1188,6 +1208,8 @@ CM_TEXTS_EXTRA = {
         "Media-appi",
         "Nyt toistetaan",
         "Puhelin",
+        "Nopeusrajoitus mittaristossa",
+        "N\u00e4yt\u00e4 Apple Maps -nopeusrajoitus kartalla (ei suositella tehdastekoisen VZE:n kanssa)",
     ],
     "fr": [
         "CarPlay sans fil",
@@ -1225,6 +1247,8 @@ CM_TEXTS_EXTRA = {
         "App multim\u00e9dia",
         "\u00c0 l'\u00e9coute",
         "T\u00e9l\u00e9phone",
+        "Limitation de vitesse au combin\u00e9",
+        "Afficher le panneau Apple Plans sur la carte (d\u00e9conseill\u00e9 avec la VZE d'origine)",
     ],
     "hu": [
         "Vezet\u00e9k n\u00e9lk\u00fcli CarPlay",
@@ -1262,6 +1286,8 @@ CM_TEXTS_EXTRA = {
         "M\u00e9diaapp",
         "Most sz\u00f3l",
         "Telefon",
+        "Sebess\u00e9gkorl\u00e1toz\u00e1s a m\u0171szeregys\u00e9gen",
+        "Apple Maps sebess\u00e9gkorl\u00e1toz\u00e1s megjelen\u00edt\u00e9se a t\u00e9rk\u00e9pen (gy\u00e1ri VZE mellett nem aj\u00e1nlott)",
     ],
     "it": [
         "CarPlay wireless",
@@ -1299,6 +1325,8 @@ CM_TEXTS_EXTRA = {
         "App multimediale",
         "In riproduzione",
         "Telefono",
+        "Limite di velocit\u00e0 nel quadro strumenti",
+        "Mostra il limite di velocit\u00e0 di Apple Maps sulla mappa (sconsigliato con VZE di serie)",
     ],
     "ja": [
         "\u30ef\u30a4\u30e4\u30ec\u30b9CarPlay",
@@ -1336,6 +1364,8 @@ CM_TEXTS_EXTRA = {
         "\u30e1\u30c7\u30a3\u30a2App",
         "\u518d\u751f\u4e2d",
         "\u96fb\u8a71",
+        "\u30e1\u30fc\u30bf\u30fc\u306b\u5236\u9650\u901f\u5ea6\u3092\u8868\u793a",
+        "\u30e1\u30fc\u30bf\u30fc\u5730\u56f3\u4e0a\u306bApple\u30de\u30c3\u30d7\u306e\u5236\u9650\u901f\u5ea6\u3092\u8868\u793a\uff08\u7d14\u6b63\u6a19\u8b58\u8a8d\u8b58\u88c5\u7740\u8eca\u3067\u306f\u975e\u63a8\u5968\uff09",
     ],
     "ms": [
         "CarPlay wayarles",
@@ -1373,6 +1403,8 @@ CM_TEXTS_EXTRA = {
         "Aplikasi media",
         "Kini Dimainkan",
         "Telefon",
+        "Had Laju pada Kluster",
+        "Papar had laju Apple Maps pada peta kluster (tidak disyorkan dengan VZE kilang)",
     ],
     "nb": [
         "Tr\u00e5dl\u00f8s CarPlay",
@@ -1410,6 +1442,8 @@ CM_TEXTS_EXTRA = {
         "Medieapp",
         "Spilles n\u00e5",
         "Telefon",
+        "Fartsgrense i instrumentpanelet",
+        "Vis Apple Maps-fartsgrense p\u00e5 kartet (ikke anbefalt med fabrikkmontert VZE)",
     ],
     "nl": [
         "Draadloze CarPlay",
@@ -1447,6 +1481,8 @@ CM_TEXTS_EXTRA = {
         "Media-app",
         "Huidige",
         "Telefoon",
+        "Snelheidslimiet op instrumentenpaneel",
+        "Toon Apple Maps-snelheidslimiet op de kaart (niet aanbevolen met fabrieks-VZE)",
     ],
     "pl": [
         "Bezprzewodowy CarPlay",
@@ -1484,6 +1520,8 @@ CM_TEXTS_EXTRA = {
         "Aplikacja Media",
         "Teraz odtwarzane",
         "Telefon",
+        "Limit pr\u0119dko\u015bci na zestawie wska\u017anik\u00f3w",
+        "Poka\u017c ograniczenie pr\u0119dko\u015bci Apple Maps na mapie (niezalecane z fabrycznym VZE)",
     ],
     "pt": [
         "CarPlay sem fios",
@@ -1521,6 +1559,8 @@ CM_TEXTS_EXTRA = {
         "App multim\u00e9dia",
         "A reproduzir",
         "Telefone",
+        "Limite de velocidade no painel",
+        "Mostrar limite de velocidade do Apple Maps no mapa (n\u00e3o recomendado com VZE de f\u00e1brica)",
     ],
     "ro": [
         "CarPlay wireless",
@@ -1558,6 +1598,8 @@ CM_TEXTS_EXTRA = {
         "Aplica\u021bia media",
         "\u00cen redare",
         "Telefon",
+        "Limit\u0103 de vitez\u0103 pe bord",
+        "Afi\u0219eaz\u0103 limita de vitez\u0103 Apple Maps pe hart\u0103 (nerecomandat cu VZE din fabric\u0103)",
     ],
     "sl": [
         "Brez\u017ei\u010dni CarPlay",
@@ -1595,6 +1637,8 @@ CM_TEXTS_EXTRA = {
         "Medijska aplikacija",
         "Predvaja se",
         "Telefon",
+        "Omejitev hitrosti na instrumentni plo\u0161\u010di",
+        "Prika\u017ei omejitev hitrosti Apple Maps na zemljevidu (ni priporo\u010deno s tovarni\u0161kim VZE)",
     ],
     "sv": [
         "Tr\u00e5dl\u00f6s CarPlay",
@@ -1632,6 +1676,8 @@ CM_TEXTS_EXTRA = {
         "Mediaapp",
         "Spelas nu",
         "Telefon",
+        "Hastighetsgr\u00e4ns i instrumentpanelen",
+        "Visa Apple Maps-hastighetsgr\u00e4ns p\u00e5 kartan (rekommenderas ej med fabriksmonterad VZE)",
     ],
     "tr": [
         "Kablosuz CarPlay",
@@ -1669,6 +1715,8 @@ CM_TEXTS_EXTRA = {
         "Medya uygulamas\u0131",
         "\u015eu An \u00c7al\u0131nan",
         "Telefon",
+        "G\u00f6stergede H\u0131z S\u0131n\u0131r\u0131",
+        "Haritada Apple Maps h\u0131z s\u0131n\u0131r\u0131n\u0131 g\u00f6ster (fabrika VZE ile \u00f6nerilmez)",
     ],
     "zh": [
         "\u65e0\u7ebf CarPlay",
@@ -1706,6 +1754,8 @@ CM_TEXTS_EXTRA = {
         "\u5a92\u4f53\u5e94\u7528",
         "\u6b63\u5728\u64ad\u653e",
         "\u7535\u8bdd",
+        "\u4eea\u8868\u76d8\u9650\u901f\u63d0\u793a",
+        "\u5728\u4eea\u8868\u76d8\u5730\u56fe\u4e0a\u663e\u793a Apple \u5730\u56fe\u9650\u901f\u6807\u5fd7\uff08\u914d\u5907\u539f\u5382\u4ea4\u901a\u6807\u5fd7\u8bc6\u522b\u65f6\u4e0d\u5efa\u8bae\u5f00\u542f\uff09",
     ],
     "zh_HK": [
         "\u7121\u7dda CarPlay",
@@ -1743,6 +1793,8 @@ CM_TEXTS_EXTRA = {
         "\u5a92\u9ad4 App",
         "\u64ad\u653e\u4e2d",
         "\u96fb\u8a71",
+        "\u5100\u9336\u677f\u9650\u901f\u63d0\u793a",
+        "\u5728\u5100\u9336\u677f\u5730\u5716\u4e0a\u986f\u793a Apple \u5730\u5716\u9650\u901f\u6a19\u8a8c\uff08\u914d\u5099\u539f\u5ee0\u4ea4\u901a\u6a19\u8a8c\u8b58\u5225\u6642\u4e0d\u5efa\u8b70\u958b\u555f\uff09",
     ],
 }
 CM_OUR_LABELS = tuple(v[0] for v in CM_TEXTS.values())

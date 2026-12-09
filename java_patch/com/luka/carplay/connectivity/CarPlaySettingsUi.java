@@ -346,7 +346,7 @@ public final class CarPlaySettingsUi {
         "Now Playing",
         "Phone",
         "Speed Limit on Cluster",
-        "Show Apple Maps speed limit sign on the instrument cluster"
+        "Show Apple Maps speed limit on the cluster map (not recommended with factory VZE)"
     };
 
     private static final int[] SUBMENU_BITMAPS = new int[]{39, 39, 39, 39};
