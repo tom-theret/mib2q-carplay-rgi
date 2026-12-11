@@ -24,23 +24,31 @@ and [Pacing Validation](ALTSCREEN_PACING_VALIDATION.md).[^input]
 
 The capability names are phone-side flags from carkitd/accessoryd 23G71 (iOS 26.6). Whether stock already advertises each one on the car side was not checked exhaustively against a live stock `/info`; each item needs its own advertisement and message confirmation before work starts. **[decompile]**
 
-| Tier | Capability | Phone flag(s) | Note |
-|---|---|---|---|
-| 1 | Speed-limit sign in cluster video | `showSpeedLimit=yes` | Maps URL parser supports 26.6 and 27; wired behind CarPlay settings **Speed Limit on Cluster** (`CMD_ALT_CFG` byte 3, off by default); on-car rendering untested. [Evidence](../cluster-and-rgi/CARPLAY_SPEED_LIMIT.md) |
-| 1 | Cluster map colour (`FctID 43` day/night/auto) | `setNightMode` | Implemented & persisted (`KEY_ALT_NIGHT`): VC Map side menu `FctID 43` sends cluster-only `CMD_ALT_NIGHT` (`0x011F`), keeping main screen on stock night mode. [NAVSD FctID Matrix](../cluster-and-rgi/NAVSD_FCTID_MATRIX.md) |
-| 1 | Raw vehicle IMU to phone | `ForwardAccel`, `LateralAccel` | Only if road-object detection needs more than GPRMC. Wheel speed (`PASCD` with `P/R/D` gear state, including `GEAR_PARK` from `DSIGeneralVehicleStates` parking brake) and vehicle status (range, outside temperature, warning) are built: [Vehicle Data To Phone](../connect-and-usb/VEHICLE_DATA_TO_PHONE.md) |
-| 2 | Now Playing + album art on cluster/HUD | `AccessoryNowPlaying`, `nowPlayingAlbumArt`, `NowPlayingUpdate` | Metadata (`0x5000`/`0x5001`) is stock-active ([Now Playing Cold Start](../connect-and-usb/NOW_PLAYING_COLD_START.md)) and VC album art (`FF5A` → 256×256 PNG) is implemented (wired + wireless): [Cover Art Pipeline](COVER_ART_PIPELINE.md). HUD media/cover-art remains unimplemented |
-| 2 | Dashboard | `Dashboard`, `dashboardRoundedCorners` | A distinct screen mode that could ride the same video path |
-| 2 | Mixable audio | `supportsMixableAudio`, `supportsSiriMixable` | Implemented & vehicle-verified (wired + wireless): [Mixable Siri Audio](SIRI_MIXABLE_AUDIO.md) |
-| 2 | Siri hardware button + enhanced voice | `supportsSiriZLLButton`, `supportsEnhancedSiriVoice` | Button + `106`/`107` mixable Siri built in [Mixable Siri Audio](SIRI_MIXABLE_AUDIO.md); voice trigger (`"Hey Siri"` via car mic) remains off: [Enhanced Siri Contract](ENHANCED_SIRI_CONTRACT.md) |
-| 3 | Destination / route sharing | `SupportsDestinationSharing`, `supportsRouteSharing` | **Destination sharing** (`0x10DA`–`0x10DD`, wired + wireless) implemented & vehicle-verified: [Destination Sharing](../cluster-and-rgi/DESTINATION_SHARING.md). `supportsRouteSharing` (`CAFASCTree` `CAFServiceTypeRouteSharing`) remains unimplemented |
-| 3 | Electronic toll collection | `supportsElectronicTollCollection` | |
-| 3 | Dolby Atmos / spatial audio | `supportsDolbyAtmos`, `supportsSpatialAudio` | Buffered discrete 5.1 (`type 103`, APAC/AAC, 8→6 fold) & SCENE UpMix implemented & vehicle-verified ([Audio](../audio/README.md)); realtime `type 100` Atmos is blocked phone-side by `ScreenSpatialAudioReceiver` ([Dolby Atmos Teardown](../research/DOLBY_ATMOS_TEARDOWN.md)) |
-| 3 | DND while driving | `SupportsDNDWhileDriving` | Phone-side, gated by a car flag; cheap if the advert place is found |
-| 3 | In-car video playback | `supportsVideoPlayback` | Not planned: partial only (clear H.264 via stock Cinemo); DRM needs Apple's FairPlay receiver module, no HEVC decoder; see [CarPlay Video Playback](CARPLAY_VIDEO_PLAYBACK.md) |
-| – | Wireless CarPlay | `supportsWirelessCarPlay` | Shipped in installer (`btstack` graft + Rust iAP2 daemon + `stock210` bridge) & vehicle-connected (US/ER/CN); call/mic, two-phone & USB-takeover checks remain: [wireless status](../wireless-carplay/README.md) |
-| – | Car Keys | `supportsCarKeys` | Out of scope: UWB/NFC |
-| – | High-fidelity touch on the cluster | `supportsHighFidelityTouch` | The cluster has no touch panel and advertises no `primaryInputDevice` |
+| Tier | Status | Capability | Phone flag(s) | Note |
+|---|---|---|---|---|
+| 1 | 🟡 Partial | Speed-limit sign in cluster video | `showSpeedLimit=yes` | Maps URL parser supports 26.6 and 27; wired behind CarPlay settings **Speed Limit on Cluster** (`CMD_ALT_CFG` byte 3, off by default); on-car rendering untested. [Evidence](../cluster-and-rgi/CARPLAY_SPEED_LIMIT.md) |
+| 1 | ✅ Done | Cluster map colour (`FctID 43` day/night/auto) | `setNightMode` | Implemented & persisted (`KEY_ALT_NIGHT`): VC Map side menu `FctID 43` sends cluster-only `CMD_ALT_NIGHT` (`0x011F`), keeping main screen on stock night mode. [NAVSD FctID Matrix](../cluster-and-rgi/NAVSD_FCTID_MATRIX.md) |
+| 1 | ✅ Done | Vehicle telemetry & `$PASCD` gear (`P/R/D`) | `VehicleSpeedData`, `VehicleStatus` | Wheel speed (`PASCD` with `P/R/D` gear state, including `GEAR_PARK` from `DSIGeneralVehicleStates` parking brake) and vehicle status (range, outside temperature, warning) built: [Vehicle Data To Phone](../connect-and-usb/VEHICLE_DATA_TO_PHONE.md) |
+| 1 | ⬜ Not done | Raw vehicle IMU to phone | `ForwardAccel`, `LateralAccel` | Only if road-object detection needs more than GPRMC; checked 26.6/27 Navigation paths reject road-object messages at identification. [Road Object Detection](../cluster-and-rgi/IAP2_ROAD_OBJECT_DETECTION.md) |
+| 2 | 🟡 Partial | Now Playing + album art on cluster/HUD | `AccessoryNowPlaying`, `nowPlayingAlbumArt`, `NowPlayingUpdate` | Metadata (`0x5000`/`0x5001`) is stock-active ([Now Playing Cold Start](../connect-and-usb/NOW_PLAYING_COLD_START.md)) and VC album art (`FF5A` → 256×256 PNG) is implemented (wired + wireless): [Cover Art Pipeline](COVER_ART_PIPELINE.md). HUD media/cover-art remains unimplemented |
+| 2 | ⬜ Not done | Dashboard | `Dashboard`, `dashboardRoundedCorners` | A distinct screen mode that could ride the same video path |
+| 2 | ✅ Done | Mixable audio | `supportsMixableAudio`, `supportsSiriMixable` | Implemented & vehicle-verified (wired + wireless): [Mixable Siri Audio](SIRI_MIXABLE_AUDIO.md) |
+| 2 | 🟡 Partial | Siri hardware button + enhanced voice | `supportsSiriZLLButton`, `supportsEnhancedSiriVoice` | Button + `106`/`107` mixable Siri built in [Mixable Siri Audio](SIRI_MIXABLE_AUDIO.md); voice trigger (`"Hey Siri"` via car mic) remains off: [Enhanced Siri Contract](ENHANCED_SIRI_CONTRACT.md) |
+| 3 | ✅ Done | Destination sharing | `SupportsDestinationSharing` | Implemented & vehicle-verified (`0x10DA`–`0x10DD`, wired + wireless): [Destination Sharing](../cluster-and-rgi/DESTINATION_SHARING.md) |
+| 3 | ⬜ Not done | Route sharing | `supportsRouteSharing` | Route sharing is read via `CAFASCTree` `CAFServiceTypeRouteSharing` |
+| 3 | ⬜ Not done | Electronic toll collection | `supportsElectronicTollCollection` | |
+| 3 | 🟡 Partial | Dolby Atmos / spatial audio | `supportsDolbyAtmos`, `supportsSpatialAudio` | Buffered discrete 5.1 (`type 103`, APAC/AAC, 8→6 fold) & SCENE UpMix implemented & vehicle-verified ([Audio](../audio/README.md)); realtime `type 100` Atmos is blocked phone-side (see impossible table below) |
+| 3 | ⬜ Not done | DND while driving | `SupportsDNDWhileDriving` | Phone-side, gated by a car flag; cheap if the advert place is found |
+| – | 🟡 Partial | Wireless CarPlay | `supportsWirelessCarPlay` | Shipped in installer (`btstack` graft + Rust iAP2 daemon + `stock210` bridge) & vehicle-connected (US/ER/CN); call/mic, two-phone & USB-takeover checks remain: [wireless status](../wireless-carplay/README.md) |
+
+## ⛔ Impossible or out of scope on MHI2Q
+
+| Capability | Phone flag(s) | Why it is impossible / out of scope |
+|---|---|---|
+| In-car video playback (Apple TV, Netflix, iPhone HEVC clips) | `supportsVideoPlayback` | DRM apps require Apple's receiver FairPlay module (absent from MFi); MHI2Q has no HEVC hardware decoder; local files require `TLS_PSK_WITH_AES_128_CBC_SHA256` (`0x00AE`, absent from OpenSSL `1.0.2j`). Only clear H.264 HTTP/HLS via stock Cinemo is feasible (not planned). [CarPlay Video Playback](CARPLAY_VIDEO_PLAYBACK.md) |
+| Realtime Dolby Atmos & discrete 5.1.2 height | `ScreenSpatialAudioReceiver` / `type 100` | Multichannel over realtime `type 100` is gated off phone-side by `ScreenSpatialAudioReceiver` (device/flag check, unreachable from `/info`), and MHI2Q `deva` + amplifier hardware is capped at 6 channels (5.1; no discrete height channels). [Dolby Atmos Teardown](../research/DOLBY_ATMOS_TEARDOWN.md) |
+| Car Keys | `supportsCarKeys` | Hardware out of scope: requires UWB/NFC |
+| High-fidelity touch on the cluster | `supportsHighFidelityTouch` | The Virtual Cockpit has no touch panel and advertises no `primaryInputDevice` |
 
 Correction (2026-09-30): `ACCNavigationRoadObjectDetectionInfo` is car → phone sensor input, not a phone → car Maps speed-limit feed. It was incorrectly listed as an extractable speed-limit feature. Start/stop (`0x0D00`/`0x0D02`) travel phone → car; updates (`0x0D01`) travel car → phone. [Verified handler evidence](../cluster-and-rgi/CARPLAY_SPEED_LIMIT.md). `[decompile]`
 
