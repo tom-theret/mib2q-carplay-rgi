@@ -32,7 +32,7 @@ The capability names are phone-side flags from carkitd/accessoryd 23G71 (iOS 26.
 | 2 | Dashboard | `Dashboard`, `dashboardRoundedCorners` | A distinct screen mode that could ride the same video path |
 | 2 | Mixable audio | `supportsMixableAudio`, `supportsSiriMixable` | Prompts mix instead of hard-ducking |
 | 2 | Siri hardware button + enhanced voice | `supportsSiriZLLButton`, `supportsEnhancedSiriVoice` | Decoded 2026-10-10, not built: [Enhanced Siri Contract](ENHANCED_SIRI_CONTRACT.md). A short press of the voice key now starts plain Siri ([Vehicle Data To Phone](../connect-and-usb/VEHICLE_DATA_TO_PHONE.md)) |
-| 3 | Destination / route sharing | `SupportsDestinationSharing`, `supportsRouteSharing` | Route sharing is read via `CAFASCTree` `CAFServiceTypeRouteSharing` |
+| 3 | Destination / route sharing | `SupportsDestinationSharing`, `supportsRouteSharing` | **Destination sharing** (`0x10DA`–`0x10DD`, wired + wireless) implemented & vehicle-verified: [Destination Sharing](../cluster-and-rgi/DESTINATION_SHARING.md). `supportsRouteSharing` (`CAFASCTree` `CAFServiceTypeRouteSharing`) remains unimplemented |
 | 3 | Electronic toll collection | `supportsElectronicTollCollection` | |
 | 3 | Dolby Atmos / spatial audio | `supportsDolbyAtmos`, `supportsSpatialAudio` | See the Audio domain |
 | 3 | DND while driving | `SupportsDNDWhileDriving` | Phone-side, gated by a car flag; cheap if the advert place is found |
