@@ -35,7 +35,6 @@ The capability names are phone-side flags from carkitd/accessoryd 23G71 (iOS 26.
 | 2 | ✅ Done | Mixable audio | `supportsMixableAudio`, `supportsSiriMixable` | Implemented & vehicle-verified (wired + wireless): [Mixable Siri Audio](SIRI_MIXABLE_AUDIO.md) |
 | 2 | 🟡 Partial | Siri hardware button + enhanced voice | `supportsSiriZLLButton`, `supportsEnhancedSiriVoice` | Button + `106`/`107` mixable Siri built in [Mixable Siri Audio](SIRI_MIXABLE_AUDIO.md); voice trigger (`"Hey Siri"` via car mic) remains off: [Enhanced Siri Contract](ENHANCED_SIRI_CONTRACT.md) |
 | 3 | ✅ Done | Destination sharing | `SupportsDestinationSharing` | Implemented & vehicle-verified (`0x10DA`–`0x10DD`, wired + wireless): [Destination Sharing](../cluster-and-rgi/DESTINATION_SHARING.md) |
-| 3 | ⬜ Not done | Route sharing | `supportsRouteSharing` | Route sharing is read via `CAFASCTree` `CAFServiceTypeRouteSharing` |
 | 3 | ⬜ Not done | Electronic toll collection | `supportsElectronicTollCollection` | |
 | 3 | 🟡 Partial | Dolby Atmos / spatial audio | `supportsDolbyAtmos`, `supportsSpatialAudio` | Buffered discrete 5.1 (`type 103`, APAC/AAC, 8→6 fold) & SCENE UpMix implemented & vehicle-verified ([Audio](../audio/README.md)); realtime `type 100` Atmos is blocked phone-side (see impossible table below) |
 | 3 | ⬜ Not done | DND while driving | `SupportsDNDWhileDriving` | Phone-side, gated by a car flag; cheap if the advert place is found |
@@ -49,6 +48,7 @@ The capability names are phone-side flags from carkitd/accessoryd 23G71 (iOS 26.
 | Realtime Dolby Atmos & discrete 5.1.2 height | `ScreenSpatialAudioReceiver` / `type 100` | Multichannel over realtime `type 100` is gated off phone-side by `ScreenSpatialAudioReceiver` (device/flag check, unreachable from `/info`), and MHI2Q `deva` + amplifier hardware is capped at 6 channels (5.1; no discrete height channels). [Dolby Atmos Teardown](../research/DOLBY_ATMOS_TEARDOWN.md) |
 | Car Keys | `supportsCarKeys` | Hardware out of scope: requires UWB/NFC |
 | High-fidelity touch on the cluster | `supportsHighFidelityTouch` | The Virtual Cockpit has no touch panel and advertises no `primaryInputDevice` |
+| Route sharing | `supportsRouteSharing` | Belongs to `CarAccessoryFramework` (`CAFASCTree` / `CAFRouteSharing`), which is **CarPlay Ultra** only and absent from MHI2Q's AirPlay/iAP2 `210.81` stack |
 
 Correction (2026-09-30): `ACCNavigationRoadObjectDetectionInfo` is car → phone sensor input, not a phone → car Maps speed-limit feed. It was incorrectly listed as an extractable speed-limit feature. Start/stop (`0x0D00`/`0x0D02`) travel phone → car; updates (`0x0D01`) travel car → phone. [Verified handler evidence](../cluster-and-rgi/CARPLAY_SPEED_LIMIT.md). `[decompile]`
 
