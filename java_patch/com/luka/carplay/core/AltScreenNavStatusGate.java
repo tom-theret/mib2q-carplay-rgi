@@ -18,6 +18,7 @@ public final class AltScreenNavStatusGate {
     private static boolean appliedRouteBlocked;
     private static boolean desiredCurrentPositionBlocked;
     private static boolean desiredMapOverlayBlocked;
+    private static int desiredCarplayMapColor = GatedCombiService.MAP_COLOR_AUTO;
     private static boolean installScheduled;
     private static boolean seedPending;
     private static int policyRevision, appliedRevision, installTicket, queuedWaits;
@@ -139,6 +140,7 @@ public final class AltScreenNavStatusGate {
     }
 
     private static void applyPolicy() {
+        gate.setCarplayMapColor(desiredCarplayMapColor, false);
         gate.setRouteGuidanceBlocked(desiredRouteBlocked);
         gate.setCurrentPositionInfoBlocked(desiredCurrentPositionBlocked);
         gate.setMapOverlayBlocked(desiredMapOverlayBlocked);
@@ -211,12 +213,33 @@ public final class AltScreenNavStatusGate {
         setMapOverlayBlocked(blocked);
     }
 
-    /** Gate stock MapScale (FctID 45) only while CarPlay Maps owns the cluster. */
+    /** Gate stock MapColor (FctID 43) & MapScale (FctID 45) only while CarPlay Maps owns the cluster. */
     public static synchronized void setMapOverlayBlocked(boolean blocked) {
         if (desiredMapOverlayBlocked != blocked) ++policyRevision;
         desiredMapOverlayBlocked = blocked;
         if (gate != null) {
             gate.setMapOverlayBlocked(blocked);
+        }
+        scheduleInstallLocked();
+    }
+
+    /** Seed CarPlay's persisted VC map color at boot without waking BAP while idle. */
+    public static synchronized void initCarplayMapColor(int color) {
+        if (color < GatedCombiService.MAP_COLOR_DAY || color > GatedCombiService.MAP_COLOR_AUTO) return;
+        desiredCarplayMapColor = color;
+        if (gate != null) {
+            gate.setCarplayMapColor(color, false);
+        }
+    }
+
+    /** Publish CarPlay's VC map color (0=day, 1=night, 2=auto) and acknowledge
+     * the VC's MapColorAndType SetGet when CarPlay owns the cluster map. */
+    public static synchronized void setCarplayMapColor(int color) {
+        if (color < GatedCombiService.MAP_COLOR_DAY || color > GatedCombiService.MAP_COLOR_AUTO) return;
+        ++policyRevision;
+        desiredCarplayMapColor = color;
+        if (gate != null) {
+            gate.setCarplayMapColor(color, true);
         }
         scheduleInstallLocked();
     }

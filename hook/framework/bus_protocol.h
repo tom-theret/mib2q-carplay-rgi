@@ -144,6 +144,8 @@
 #define CMD_CURSOR_STATE        0x011D  /* binary [u8 flags][u16 LE x][u16 LE y] */
                                         /* [u8 alpha][4B rsvd=0] = 10 B          */
 /* 0x011E reserved (formerly CMD_CURSOR_MAGNET).                                */
+#define CMD_ALT_NIGHT           0x011F  /* binary [u8 mode: 0=day, 1=night,     */
+                                        /* 2=auto] VC map color menu override   */
 /* NOTE: dispatchable inbound types must be < MAX_TYPES in bus.c (grown to      */
 /* cover this 0x11x block).                                                     */
 

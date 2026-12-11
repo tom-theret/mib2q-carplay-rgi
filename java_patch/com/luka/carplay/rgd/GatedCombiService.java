@@ -24,17 +24,22 @@ public class GatedCombiService implements CombiBAPServiceNavi {
     volatile boolean blockMapOverlay;
     private boolean retired;
 
+    public static final int MAP_COLOR_DAY   = 0;
+    public static final int MAP_COLOR_NIGHT = 1;
+    public static final int MAP_COLOR_AUTO  = 2;
+
     /* Index by BAP function ID. Typed closures retain one value per function,
      * never a history of maneuvers. SYNC is the stock RGStatus sync(0) group. */
     private static final long SYNC = bit(17) | bit(39) | bit(23) | bit(18) | bit(49);
     private static final long POSITION = bit(19) | bit(20) | bit(21) | bit(22) | bit(46);
     private static final long ROUTE = SYNC | bit(24) | bit(55);
-    private static final long MAP_OVERLAY = bit(45);
-    private static final int[] ORDER = {17, 39, 23, 18, 49, 24, 55, 19, 20, 21, 22, 46, 45};
+    private static final long MAP_OVERLAY = bit(43) | bit(45);
+    private static final int[] ORDER = {17, 39, 23, 18, 49, 24, 55, 19, 20, 21, 22, 46, 43, 45};
     private interface Value { void send(CombiBAPServiceNavi to); }
     private final Value[] latest = new Value[56];
     private long known, pending;
-    private boolean hideScalePending;
+    private boolean hideScalePending, carplayMapColorPending;
+    private int carplayMapColor = MAP_COLOR_AUTO;
     private boolean replayFailureLogged;
 
     public GatedCombiService(CombiBAPServiceNavi r) { this.real = r; }
@@ -53,14 +58,25 @@ public class GatedCombiService implements CombiBAPServiceNavi {
         pending |= known & ROUTE;
     }
 
-    /** Gate stock MapScale (FctID 45) independently of RG:
-     * hide only when CarPlay Maps owns the cluster (Maps on Cluster = ON), so stock Audi
-     * map keeps its scale bar whenever Maps on Cluster = OFF. Altitude stays visible. */
+    /** Gate stock MapColor (FctID 43) and MapScale (FctID 45) independently of RG:
+     * take ownership only when CarPlay Maps owns the cluster (Maps on Cluster = ON), so stock Audi
+     * map keeps its own color and scale bar whenever Maps on Cluster = OFF. Altitude stays visible. */
     public synchronized void setMapOverlayBlocked(boolean active) {
         if (retired || blockMapOverlay == active) return;
         blockMapOverlay = active;
         pending |= known & MAP_OVERLAY;
-        hideScalePending = active;
+        hideScalePending = carplayMapColorPending = active;
+    }
+
+    /** Record the CarPlay cluster map color (0=day, 1=night, 2=auto). When CarPlay
+     * owns the cluster map, schedule a BAP Status update so the VC menu reflects it. */
+    public synchronized void setCarplayMapColor(int color, boolean forceAck) {
+        if (color < MAP_COLOR_DAY || color > MAP_COLOR_AUTO) return;
+        boolean changed = (carplayMapColor != color);
+        carplayMapColor = color;
+        if (!retired && blockMapOverlay && (changed || forceAck)) {
+            carplayMapColorPending = true;
+        }
     }
 
     public synchronized void setCurrentPositionInfoBlocked(boolean blocked) {
@@ -77,12 +93,13 @@ public class GatedCombiService implements CombiBAPServiceNavi {
     public synchronized void retire() {
         retired = true;
         pending = known = 0L;
-        hideScalePending = false;
+        hideScalePending = carplayMapColorPending = false;
         for (int i = 0; i < latest.length; i++) latest[i] = null;
     }
 
     public synchronized boolean hasPendingReplay() {
-        return !retired && (hideScalePending || (pending & allowed()) != 0L);
+        return !retired && (hideScalePending || carplayMapColorPending
+            || (pending & allowed()) != 0L);
     }
 
     private void publish(int id, Value value) {
@@ -104,6 +121,10 @@ public class GatedCombiService implements CombiBAPServiceNavi {
         if (hideScalePending) {
             try { sendHiddenMapScale(); hideScalePending = false; }
             catch (Throwable t) { replayFailure(45, t); }
+        }
+        if (carplayMapColorPending) {
+            try { real.updateMapColor(carplayMapColor); carplayMapColorPending = false; }
+            catch (Throwable t) { replayFailure(43, t); }
         }
         long work = pending & allowed();
         long syncWork = (work & SYNC) == 0L ? 0L : known & SYNC;
@@ -279,7 +300,11 @@ public class GatedCombiService implements CombiBAPServiceNavi {
     public void updateVoiceGuidanceState(int a) { real.updateVoiceGuidanceState(a); }
     public void updateInfoStates(int a) { real.updateInfoStates(a); }
     public void updateTrafficBlockIndication(int a) { real.updateTrafficBlockIndication(a); }
-    public void updateMapColor(int a) { real.updateMapColor(a); }
+    public synchronized void updateMapColor(final int color) {
+        publish(43, new Value() { public void send(CombiBAPServiceNavi to) {
+            to.updateMapColor(color);
+        } });
+    }
     public void updateMapType(int a, int b) { real.updateMapType(a, b); }
     public void updateSupportedMapTypes(boolean a, int b) { real.updateSupportedMapTypes(a, b); }
     public void updateMapView(int a, int b) { real.updateMapView(a, b); }
