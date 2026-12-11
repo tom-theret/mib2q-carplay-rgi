@@ -26,7 +26,7 @@ The capability names are phone-side flags from carkitd/accessoryd 23G71 (iOS 26.
 
 | Tier | Capability | Phone flag(s) | Note |
 |---|---|---|---|
-| 1 | Speed-limit sign in cluster video | `showSpeedLimit=yes` | Maps URL parser supports 26.6 and 27; hook currently requests `no`; on-car rendering untested. [Evidence](../cluster-and-rgi/CARPLAY_SPEED_LIMIT.md) |
+| 1 | Speed-limit sign in cluster video | `showSpeedLimit=yes` | Maps URL parser supports 26.6 and 27; wired behind CarPlay settings **Speed Limit on Cluster** (`CMD_ALT_CFG` byte 3, off by default); on-car rendering untested. [Evidence](../cluster-and-rgi/CARPLAY_SPEED_LIMIT.md) |
 | 1 | Cluster map colour (`FctID 43` day/night/auto) | `setNightMode` | Implemented & persisted (`KEY_ALT_NIGHT`): VC Map side menu `FctID 43` sends cluster-only `CMD_ALT_NIGHT` (`0x011F`), keeping main screen on stock night mode. [NAVSD FctID Matrix](../cluster-and-rgi/NAVSD_FCTID_MATRIX.md) |
 | 1 | Raw vehicle IMU to phone | `ForwardAccel`, `LateralAccel` | Only if road-object detection needs more than GPRMC. Wheel speed (`PASCD` with `P/R/D` gear state, including `GEAR_PARK` from `DSIGeneralVehicleStates` parking brake) and vehicle status (range, outside temperature, warning) are built: [Vehicle Data To Phone](../connect-and-usb/VEHICLE_DATA_TO_PHONE.md) |
 | 2 | Now Playing + album art on cluster/HUD | `AccessoryNowPlaying`, `nowPlayingAlbumArt`, `NowPlayingUpdate` | Same lane as the cover-art work |

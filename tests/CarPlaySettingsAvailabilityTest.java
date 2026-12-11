@@ -95,10 +95,10 @@ public final class CarPlaySettingsAvailabilityTest {
             invoke(factory,"buildCarPlaySettingsScreen",new Class[]{Screen.class,int.class},screen,0);
             audio=(MenuItemController)screen.findViews(2500500)[0];
             mix=(MenuItemController)screen.findViews(2500501)[0];
-            final int expectedRows=24;
+            final int expectedRows=25;
             check(menu.getChildrenSize()==expectedRows,"all settings + 4 section headers must exist for amp "+amp+" (got "+menu.getChildrenSize()+")");
             // Verify all 4 non-focusable section headers (Connection, Audio, Cluster & Navigation, Controls)
-            int[] headerIndices=new int[]{0,4,7,15};
+            int[] headerIndices=new int[]{0,4,7,16};
             int[] headerLabels=new int[]{
                 CarPlaySettingsUi.TEXT_SECTION_CONNECTION,
                 CarPlaySettingsUi.TEXT_SECTION_AUDIO,
@@ -123,6 +123,17 @@ public final class CarPlaySettingsAvailabilityTest {
             check(destRow.getType()==MenuItemController.TYPE_COMBO_BOX,"destination sharing must be a combo");
             check(CarPlaySettingsUi.getDestSharingMode()==CarPlaySettingsUi.DEST_SHARING_AUDI_NAV,"destination sharing must default to Audi Nav");
             check(!CarPlaySettingsUi.isWifiInternetEnabled(),"wifi_internet must default off");
+            HMIView[] speedLimitViews=screen.findViews(CarPlaySettingsUi.MODEL_ALT_SPEED_LIMIT);
+            check(speedLimitViews!=null && speedLimitViews.length==1,"missing speed limit row");
+            MenuItemController speedLimit=(MenuItemController)speedLimitViews[0];
+            check(!CarPlaySettingsUi.isAltSpeedLimitEnabled(),"speed limit must default off");
+            check(speedLimit.isEnabled(),"speed limit must be enabled when cluster maps are on");
+            put(UI,null,"currentAltScreen",Integer.valueOf(CarPlaySettingsUi.ALTSCREEN_OFF));
+            invoke(null,"syncMenuEnabledStates",new Class[0]);
+            check(!speedLimit.isEnabled(),"speed limit must grey out when cluster maps are off");
+            put(UI,null,"currentAltScreen",Integer.valueOf(CarPlaySettingsUi.ALTSCREEN_ON));
+            invoke(null,"syncMenuEnabledStates",new Class[0]);
+            check(speedLimit.isEnabled(),"speed limit must come back when cluster maps are on");
             check(menu.getChild(5)==audio && menu.getChild(6)==mix,"audio rows must live under Audio section");
             /* Touchpad Mode (Cursor | D-pad) + Cursor Speed (4 presets) + the key rows under Controls. */
             HMIView[] padMode=screen.findViews(CarPlaySettingsUi.MODEL_TOUCHPAD_MODE);
@@ -133,14 +144,14 @@ public final class CarPlaySettingsAvailabilityTest {
             check(speedViews!=null && speedViews.length==1,"missing cursor speed row");
             MenuItemController speed=(MenuItemController)speedViews[0];
             check(speed.getType()==MenuItemController.TYPE_COMBO_BOX,"cursor speed must be a four-choice combo");
-            check(menu.getChild(16)==mode,"touchpad mode must sit directly under Controls");
-            check(menu.getChild(17)==speed,"cursor speed must sit right after touchpad mode");
+            check(menu.getChild(17)==mode,"touchpad mode must sit directly under Controls");
+            check(menu.getChild(18)==speed,"cursor speed must sit right after touchpad mode");
             /* One combo per console key (MENU, BACK, NAV, MEDIA, TEL, RADIO), then the hold option. */
             int[] keyLabels=new int[]{CarPlaySettingsUi.TEXT_KEY_MENU,CarPlaySettingsUi.TEXT_KEY_BACK,
                 CarPlaySettingsUi.TEXT_KEY_NAV,CarPlaySettingsUi.TEXT_KEY_MEDIA,
                 CarPlaySettingsUi.TEXT_KEY_TEL,CarPlaySettingsUi.TEXT_KEY_RADIO};
             int[] keyDefaults=new int[]{0,0,2,3,5,4};
-            int keyPos=18;
+            int keyPos=19;
             for(int k=0;k<keyLabels.length;k++) {
                 if(k==1) {
                     check(screen.findViews(CarPlaySettingsUi.MODEL_KEY_ACTION_BASE+k)==null,"BACK key row must not exist");
@@ -157,6 +168,7 @@ public final class CarPlaySettingsAvailabilityTest {
             HMIView[] holdViews=screen.findViews(CarPlaySettingsUi.MODEL_KEY_HOLD);
             check(holdViews!=null && holdViews.length==1,"missing key hold row");
             MenuItemController keyHold=(MenuItemController)holdViews[0];
+<<<<<<< HEAD
             check(menu.getChild(23)==keyHold,"key hold must sit right after the key rows");
             MenuItemController farTiming=(MenuItemController)screen.findViews(CarPlaySettingsUi.MODEL_RGI_FAR_TIMING)[0];
             check(farTiming.getType()==MenuItemController.TYPE_COMBO_BOX,"rgi_far_timing must be a combo");
@@ -170,6 +182,9 @@ public final class CarPlaySettingsAvailabilityTest {
             check(!farTiming.isEnabled(),"rgi_far_timing must grey out when Route Guidance is Off");
             put(UI,null,"currentRgiEnabled",CarPlaySettingsUi.RGI_ENABLED_ON);
             put(UI,null,"currentRgiFar",CarPlaySettingsUi.RGI_FAR_DEFAULT);
+=======
+            check(menu.getChild(22)==keyHold,"key hold must sit right after the key rows");
+>>>>>>> feat/vc-speed-limit
             check(keyHold.getType()==MenuItemController.TYPE_CHECKBOX,"key hold must be a checkbox");
             check(CarPlaySettingsUi.isKeyHoldStock(),"hold for the car function must default on");
             check(keyHold.isEnabled(),"key hold row must be enabled while a key is mapped");
@@ -195,7 +210,11 @@ public final class CarPlaySettingsAvailabilityTest {
             put(MenuController.class,menu,"focusedIndex",new MenuItemIndex(1,0));
         }
         void verify(boolean enabled) throws Exception {
+<<<<<<< HEAD
             final int expectedRows=24;
+=======
+            final int expectedRows=23;
+>>>>>>> feat/vc-speed-limit
             check(audio.isEnabled()==enabled && mix.isEnabled()==enabled,"wrong native enabled state");
             check(menu.getChildrenSize()==expectedRows && menu.getChild(5)==audio && menu.getChild(6)==mix,"rows removed/reordered");
             check(audio.getParent()==menu && mix.getParent()==menu,"row detached");

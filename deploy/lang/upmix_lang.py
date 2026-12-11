@@ -825,6 +825,8 @@ CM_TEXTS = {
 # 66: TEXT_DEST_SHARING_AUDI_NAV  (2501566)
 # 67: TEXT_DEST_SHARING_CARPLAY   (2501567)
 # 68: TEXT_DEST_SHARING_HINT      (2501568)
+# 60: TEXT_ALT_SPEED_LIMIT        (2501560)
+# 61: TEXT_ALT_SPEED_LIMIT_HINT   (2501561)
 # Every language of CM_TEXTS has its own list here: a language missing from this table used to
 # show these rows in English beside its translated ones (#126).
 CM_TEXTS_EXTRA = {
@@ -873,6 +875,8 @@ CM_TEXTS_EXTRA = {
         "Switch to Audi Nav",
         "Stay in CarPlay",
         "Choose what happens after accepting a destination shared from Apple Maps",
+        "Speed Limit on Cluster",
+        "Show Apple Maps speed limit on the cluster map (not recommended with factory VZE)",
     ],
     "de": [
         "Kabelloses CarPlay",
@@ -919,6 +923,8 @@ CM_TEXTS_EXTRA = {
         "Zu Audi-Navi wechseln",
         "In CarPlay bleiben",
         "Aktion nach Best\u00e4tigung eines von Apple Karten geteilten Ziels w\u00e4hlen",
+        "Tempolimit im Kombiinstrument",
+        "Apple-Karten-Tempolimit auf der Karte anzeigen (nicht empfohlen bei werkseitiger VZE)",
     ],
     "ru": [
         "\u0411\u0435\u0441\u043f\u0440\u043e\u0432\u043e\u0434\u043d\u043e\u0439 CarPlay",
@@ -965,6 +971,8 @@ CM_TEXTS_EXTRA = {
         "\u041f\u0435\u0440\u0435\u0439\u0442\u0438 \u0432 \u043d\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044e Audi",
         "\u041e\u0441\u0442\u0430\u0442\u044c\u0441\u044f \u0432 CarPlay",
         "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u043f\u043e\u0441\u043b\u0435 \u043f\u0440\u0438\u043d\u044f\u0442\u0438\u044f \u0446\u0435\u043b\u0438 \u0438\u0437 Apple Maps",
+        "\u041e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d\u0438\u0435 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 \u043d\u0430 \u043f\u0430\u043d\u0435\u043b\u0438",
+        "\u041f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0442\u044c \u0437\u043d\u0430\u043a \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 Apple Maps \u043d\u0430 \u043a\u0430\u0440\u0442\u0435 (\u043d\u0435 \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0443\u0435\u0442\u0441\u044f \u043f\u0440\u0438 \u0448\u0442\u0430\u0442\u043d\u043e\u0439 VZE)",
     ],
     "uk": [
         "\u0411\u0435\u0437\u0434\u0440\u043e\u0442\u043e\u0432\u0438\u0439 CarPlay",
@@ -1011,6 +1019,8 @@ CM_TEXTS_EXTRA = {
         "\u041f\u0435\u0440\u0435\u0439\u0442\u0438 \u0434\u043e \u043d\u0430\u0432\u0456\u0433\u0430\u0446\u0456\u0457 Audi",
         "\u0417\u0430\u043b\u0438\u0448\u0438\u0442\u0438\u0441\u044f \u0432 CarPlay",
         "\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0434\u0456\u044e \u043f\u0456\u0441\u043b\u044f \u043f\u0440\u0438\u0439\u043d\u044f\u0442\u0442\u044f \u0446\u0456\u043b\u0456 \u0437 Apple Maps",
+        "\u041e\u0431\u043c\u0435\u0436\u0435\u043d\u043d\u044f \u0448\u0432\u0438\u0434\u043a\u043e\u0441\u0442\u0456 \u043d\u0430 \u043f\u0430\u043d\u0435\u043b\u0456",
+        "\u041f\u043e\u043a\u0430\u0437\u0443\u0432\u0430\u0442\u0438 \u0437\u043d\u0430\u043a \u0448\u0432\u0438\u0434\u043a\u043e\u0441\u0442\u0456 Apple Maps \u043d\u0430 \u043a\u0430\u0440\u0442\u0456 (\u043d\u0435 \u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0443\u0454\u0442\u044c\u0441\u044f \u0437\u0456 \u0448\u0442\u0430\u0442\u043d\u043e\u044e VZE)",
     ],
     "ar": [
         "CarPlay \u0644\u0627\u0633\u0644\u0643\u064a",
@@ -1057,6 +1067,8 @@ CM_TEXTS_EXTRA = {
         "\u0627\u0644\u0627\u0646\u062a\u0642\u0627\u0644 \u0625\u0644\u0649 \u0645\u0644\u0627\u062d\u0629 Audi",
         "\u0627\u0644\u0628\u0642\u0627\u0621 \u0641\u064a CarPlay",
         "\u0627\u062e\u062a\u0631 \u0645\u0627 \u064a\u062d\u062f\u062b \u0628\u0639\u062f \u0642\u0628\u0648\u0644 \u0648\u062c\u0647\u0629 \u0645\u0634\u0627\u0631\u0643\u0629 \u0645\u0646 \u062e\u0631\u0627\u0626\u0637 Apple",
+        "\u062d\u062f \u0627\u0644\u0633\u0631\u0639\u0629 \u0639\u0644\u0649 \u0644\u0648\u062d\u0629 \u0627\u0644\u0639\u062f\u0627\u062f\u0627\u062a",
+        "\u0639\u0631\u0636 \u062d\u062f \u0627\u0644\u0633\u0631\u0639\u0629 \u0645\u0646 \u062e\u0631\u0627\u0626\u0637 Apple \u0639\u0644\u0649 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 (\u063a\u064a\u0631 \u0645\u0648\u0635\u0649 \u0628\u0647 \u0645\u0639 \u0646\u0638\u0627\u0645 VZE \u0627\u0644\u0623\u0635\u0644\u064a)",
     ],
     "cs": [
         "Bezdr\u00e1tov\u00fd CarPlay",
@@ -1103,6 +1115,8 @@ CM_TEXTS_EXTRA = {
         "P\u0159epnout na Audi Navi",
         "Z\u016fstat v CarPlay",
         "Zvolte akci po p\u0159ijet\u00ed c\u00edle sd\u00edlen\u00e9ho z Apple Maps",
+        "Rychlostn\u00ed limit v p\u0159\u00edstrojov\u00e9m \u0161t\u00edtu",
+        "Zobrazit limit rychlosti Apple Maps na map\u011b (nedoporu\u010duje se s tov\u00e1rn\u00ed VZE)",
     ],
     "da": [
         "Tr\u00e5dl\u00f8s CarPlay",
@@ -1149,6 +1163,8 @@ CM_TEXTS_EXTRA = {
         "Skift til Audi Nav",
         "Bliv i CarPlay",
         "V\u00e6lg, hvad der sker efter accept af en destination delt fra Apple Maps",
+        "Hastighedsgr\u00e6nse i instrumentpanelet",
+        "Vis Apple Maps-hastighedsgr\u00e6nse p\u00e5 kortet (anbefales ikke med fabriks-VZE)",
     ],
     "el": [
         "\u0391\u03c3\u03cd\u03c1\u03bc\u03b1\u03c4\u03bf CarPlay",
@@ -1195,6 +1211,8 @@ CM_TEXTS_EXTRA = {
         "\u039c\u03b5\u03c4\u03ac\u03b2\u03b1\u03c3\u03b7 \u03c3\u03b5 Audi Nav",
         "\u03a0\u03b1\u03c1\u03b1\u03bc\u03bf\u03bd\u03ae \u03c3\u03c4\u03bf CarPlay",
         "\u0395\u03c0\u03b9\u03bb\u03ad\u03be\u03c4\u03b5 \u03c4\u03b9 \u03c3\u03c5\u03bc\u03b2\u03b1\u03af\u03bd\u03b5\u03b9 \u03bc\u03b5\u03c4\u03ac \u03c4\u03b7\u03bd \u03b1\u03c0\u03bf\u03b4\u03bf\u03c7\u03ae \u03c0\u03c1\u03bf\u03bf\u03c1\u03b9\u03c3\u03bc\u03bf\u03cd \u03b1\u03c0\u03cc \u03c4\u03bf Apple Maps",
+        "\u038c\u03c1\u03b9\u03bf \u03c4\u03b1\u03c7\u03cd\u03c4\u03b7\u03c4\u03b1\u03c2 \u03c3\u03c4\u03bf\u03bd \u03c0\u03af\u03bd\u03b1\u03ba\u03b1 \u03bf\u03c1\u03b3\u03ac\u03bd\u03c9\u03bd",
+        "\u0395\u03bc\u03c6\u03ac\u03bd\u03b9\u03c3\u03b7 \u03bf\u03c1\u03af\u03bf\u03c5 \u03c4\u03b1\u03c7\u03cd\u03c4\u03b7\u03c4\u03b1\u03c2 Apple Maps \u03c3\u03c4\u03bf\u03bd \u03c7\u03ac\u03c1\u03c4\u03b7 (\u03b4\u03b5\u03bd \u03c3\u03c5\u03bd\u03b9\u03c3\u03c4\u03ac\u03c4\u03b1\u03b9 \u03bc\u03b5 \u03b5\u03c1\u03b3\u03bf\u03c3\u03c4\u03b1\u03c3\u03b9\u03b1\u03ba\u03cc VZE)",
     ],
     "es": [
         "CarPlay inal\u00e1mbrico",
@@ -1241,6 +1259,8 @@ CM_TEXTS_EXTRA = {
         "Cambiar a Audi Nav",
         "Permanecer en CarPlay",
         "Elegir qu\u00e9 ocurre tras aceptar un destino compartido desde Apple Maps",
+        "L\u00edmite de velocidad en el cuadro",
+        "Mostrar l\u00edmite de velocidad de Apple Maps en el mapa (no recomendado con VZE de serie)",
     ],
     "fi": [
         "Langaton CarPlay",
@@ -1287,6 +1307,8 @@ CM_TEXTS_EXTRA = {
         "Vaihda Audi-naviin",
         "Pysy CarPlayssa",
         "Valitse mit\u00e4 tapahtuu, kun Apple Mapsista jaettu kohde hyv\u00e4ksyt\u00e4\u00e4n",
+        "Nopeusrajoitus mittaristossa",
+        "N\u00e4yt\u00e4 Apple Maps -nopeusrajoitus kartalla (ei suositella tehdastekoisen VZE:n kanssa)",
     ],
     "fr": [
         "CarPlay sans fil",
@@ -1333,6 +1355,8 @@ CM_TEXTS_EXTRA = {
         "Basculer sur GPS Audi",
         "Rester dans CarPlay",
         "Choisir l'action apr\u00e8s acceptation d'une destination partag\u00e9e depuis Apple Plans",
+        "Limitation de vitesse au combin\u00e9",
+        "Afficher le panneau Apple Plans sur la carte (d\u00e9conseill\u00e9 avec la VZE d'origine)",
     ],
     "hu": [
         "Vezet\u00e9k n\u00e9lk\u00fcli CarPlay",
@@ -1379,6 +1403,8 @@ CM_TEXTS_EXTRA = {
         "V\u00e1lt\u00e1s Audi navig\u00e1ci\u00f3ra",
         "Marad\u00e1s a CarPlayben",
         "V\u00e1lassza ki, mi t\u00f6rt\u00e9njen az Apple Maps \u00fatic\u00e9l elfogad\u00e1sa ut\u00e1n",
+        "Sebess\u00e9gkorl\u00e1toz\u00e1s a m\u0171szeregys\u00e9gen",
+        "Apple Maps sebess\u00e9gkorl\u00e1toz\u00e1s megjelen\u00edt\u00e9se a t\u00e9rk\u00e9pen (gy\u00e1ri VZE mellett nem aj\u00e1nlott)",
     ],
     "it": [
         "CarPlay wireless",
@@ -1425,6 +1451,8 @@ CM_TEXTS_EXTRA = {
         "Passa a Audi Nav",
         "Resta in CarPlay",
         "Scegli cosa succede dopo aver accettato una destinazione da Apple Mappe",
+        "Limite di velocit\u00e0 nel quadro strumenti",
+        "Mostra il limite di velocit\u00e0 di Apple Maps sulla mappa (sconsigliato con VZE di serie)",
     ],
     "ja": [
         "\u30ef\u30a4\u30e4\u30ec\u30b9CarPlay",
@@ -1471,6 +1499,8 @@ CM_TEXTS_EXTRA = {
         "Audi\u30ca\u30d3\u306b\u5207\u308a\u66ff\u3048",
         "CarPlay\u306b\u7559\u307e\u308b",
         "Apple\u30de\u30c3\u30d7\u304b\u3089\u5171\u6709\u3055\u308c\u305f\u76ee\u7684\u5730\u3092\u53d7\u3051\u5165\u308c\u305f\u5f8c\u306e\u52d5\u4f5c\u3092\u9078\u629e",
+        "\u30e1\u30fc\u30bf\u30fc\u306b\u5236\u9650\u901f\u5ea6\u3092\u8868\u793a",
+        "\u30e1\u30fc\u30bf\u30fc\u5730\u56f3\u4e0a\u306bApple\u30de\u30c3\u30d7\u306e\u5236\u9650\u901f\u5ea6\u3092\u8868\u793a\uff08\u7d14\u6b63\u6a19\u8b58\u8a8d\u8b58\u88c5\u7740\u8eca\u3067\u306f\u975e\u63a8\u5968\uff09",
     ],
     "ms": [
         "CarPlay wayarles",
@@ -1517,6 +1547,8 @@ CM_TEXTS_EXTRA = {
         "Tukar ke Audi Nav",
         "Kekal di CarPlay",
         "Pilih tindakan selepas menerima destinasi yang dikongsi daripada Apple Maps",
+        "Had Laju pada Kluster",
+        "Papar had laju Apple Maps pada peta kluster (tidak disyorkan dengan VZE kilang)",
     ],
     "nb": [
         "Tr\u00e5dl\u00f8s CarPlay",
@@ -1563,6 +1595,8 @@ CM_TEXTS_EXTRA = {
         "Bytt til Audi Nav",
         "Bli i CarPlay",
         "Velg hva som skjer etter godkjenning av et reisem\u00e5l delt fra Apple Maps",
+        "Fartsgrense i instrumentpanelet",
+        "Vis Apple Maps-fartsgrense p\u00e5 kartet (ikke anbefalt med fabrikkmontert VZE)",
     ],
     "nl": [
         "Draadloze CarPlay",
@@ -1609,6 +1643,8 @@ CM_TEXTS_EXTRA = {
         "Schakel naar Audi Nav",
         "Blijf in CarPlay",
         "Kies wat er gebeurt na acceptatie van een bestemming gedeeld via Apple Kaarten",
+        "Snelheidslimiet op instrumentenpaneel",
+        "Toon Apple Maps-snelheidslimiet op de kaart (niet aanbevolen met fabrieks-VZE)",
     ],
     "pl": [
         "Bezprzewodowy CarPlay",
@@ -1655,6 +1691,8 @@ CM_TEXTS_EXTRA = {
         "Prze\u0142\u0105cz na Audi Nav",
         "Zosta\u0144 w CarPlay",
         "Wybierz akcj\u0119 po zaakceptowaniu celu udost\u0119pnionego z Apple Maps",
+        "Limit pr\u0119dko\u015bci na zestawie wska\u017anik\u00f3w",
+        "Poka\u017c ograniczenie pr\u0119dko\u015bci Apple Maps na mapie (niezalecane z fabrycznym VZE)",
     ],
     "pt": [
         "CarPlay sem fios",
@@ -1701,6 +1739,8 @@ CM_TEXTS_EXTRA = {
         "Mudar para Audi Nav",
         "Ficar no CarPlay",
         "Escolher o que acontece ap\u00f3s aceitar um destino partilhado do Apple Maps",
+        "Limite de velocidade no painel",
+        "Mostrar limite de velocidade do Apple Maps no mapa (n\u00e3o recomendado com VZE de f\u00e1brica)",
     ],
     "ro": [
         "CarPlay wireless",
@@ -1747,6 +1787,8 @@ CM_TEXTS_EXTRA = {
         "Comut\u0103 pe Audi Nav",
         "R\u0103m\u00e2i \u00een CarPlay",
         "Alege ce se \u00eent\u00e2mpl\u0103 dup\u0103 acceptarea unei destina\u021bii din Apple Maps",
+        "Limit\u0103 de vitez\u0103 pe bord",
+        "Afi\u0219eaz\u0103 limita de vitez\u0103 Apple Maps pe hart\u0103 (nerecomandat cu VZE din fabric\u0103)",
     ],
     "sl": [
         "Brez\u017ei\u010dni CarPlay",
@@ -1793,6 +1835,8 @@ CM_TEXTS_EXTRA = {
         "Preklopi na Audi Nav",
         "Ostani v CarPlay",
         "Izberite dejanje po sprejemu cilja, poslanega iz Apple Maps",
+        "Omejitev hitrosti na instrumentni plo\u0161\u010di",
+        "Prika\u017ei omejitev hitrosti Apple Maps na zemljevidu (ni priporo\u010deno s tovarni\u0161kim VZE)",
     ],
     "sv": [
         "Tr\u00e5dl\u00f6s CarPlay",
@@ -1839,6 +1883,8 @@ CM_TEXTS_EXTRA = {
         "Byt till Audi Nav",
         "Stanna i CarPlay",
         "V\u00e4lj vad som h\u00e4nder efter att ett resm\u00e5l delat fr\u00e5n Apple Maps godk\u00e4nts",
+        "Hastighetsgr\u00e4ns i instrumentpanelen",
+        "Visa Apple Maps-hastighetsgr\u00e4ns p\u00e5 kartan (rekommenderas ej med fabriksmonterad VZE)",
     ],
     "tr": [
         "Kablosuz CarPlay",
@@ -1885,6 +1931,8 @@ CM_TEXTS_EXTRA = {
         "Audi Nav'a Ge\u00e7",
         "CarPlay'de Kal",
         "Apple Maps'ten payla\u015f\u0131lan hedef kabul edildi\u011finde ne olaca\u011f\u0131n\u0131 se\u00e7in",
+        "G\u00f6stergede H\u0131z S\u0131n\u0131r\u0131",
+        "Haritada Apple Maps h\u0131z s\u0131n\u0131r\u0131n\u0131 g\u00f6ster (fabrika VZE ile \u00f6nerilmez)",
     ],
     "zh": [
         "\u65e0\u7ebf CarPlay",
@@ -1931,6 +1979,8 @@ CM_TEXTS_EXTRA = {
         "\u5207\u6362\u81f3\u5965\u8fea\u5bfc\u822a",
         "\u4fdd\u7559\u5728 CarPlay",
         "\u9009\u62e9\u63a5\u53d7\u6765\u81ea Apple \u5730\u56fe\u7684\u76ee\u7684\u5730\u540e\u7684\u64cd\u4f5c",
+        "\u4eea\u8868\u76d8\u9650\u901f\u63d0\u793a",
+        "\u5728\u4eea\u8868\u76d8\u5730\u56fe\u4e0a\u663e\u793a Apple \u5730\u56fe\u9650\u901f\u6807\u5fd7\uff08\u914d\u5907\u539f\u5382\u4ea4\u901a\u6807\u5fd7\u8bc6\u522b\u65f6\u4e0d\u5efa\u8bae\u5f00\u542f\uff09",
     ],
     "zh_HK": [
         "\u7121\u7dda CarPlay",
@@ -1977,6 +2027,8 @@ CM_TEXTS_EXTRA = {
         "\u5207\u63db\u81f3\u5967\u8fea\u5c0e\u822a",
         "\u4fdd\u7559\u5728 CarPlay",
         "\u9078\u64c7\u63a5\u53d7\u4f86\u81ea Apple \u5730\u5716\u7684\u76ee\u7684\u5730\u5f8c\u7684\u64cd\u4f5c",
+        "\u5100\u9336\u677f\u9650\u901f\u63d0\u793a",
+        "\u5728\u5100\u9336\u677f\u5730\u5716\u4e0a\u986f\u793a Apple \u5730\u5716\u9650\u901f\u6a19\u8a8c\uff08\u914d\u5099\u539f\u5ee0\u4ea4\u901a\u6a19\u8a8c\u8b58\u5225\u6642\u4e0d\u5efa\u8b70\u958b\u555f\uff09",
     ],
 }
 CM_OUR_LABELS = tuple(v[0] for v in CM_TEXTS.values())

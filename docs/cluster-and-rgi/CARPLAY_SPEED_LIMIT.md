@@ -6,7 +6,7 @@
 
 ## 📋 Result
 
-The checked iAP2 route-guidance interface has no numeric speed-limit field. The road-object channel is designed for **car → iPhone** detections, so it cannot be used to request Apple Maps' speed limit; the ordinary identification path also rejects it in both checked builds. The cluster-video scene accepts `showSpeedLimit=yes` in **both 26.6 and 27**. Whether Maps actually renders a sign with our display geometry remains an on-car experiment. `[decompile]` / `[open]`
+The checked iAP2 route-guidance interface has no numeric speed-limit field. The road-object channel is designed for **car → iPhone** detections, so it cannot be used to request Apple Maps' speed limit; the ordinary identification path also rejects it in both checked builds. The cluster-video scene accepts `showSpeedLimit=yes` in **both 26.6 and 27**. It is now wired behind the **Speed Limit on Cluster** checkbox in CarPlay settings (off by default, persisted as `KEY_ALT_SPEED_LIMIT = 1027`, carried in byte 3 of `CMD_ALT_CFG` to `hook/altscreen/altscreen_hook.c`; not recommended on cars with factory camera traffic sign recognition / VZE, as both signs would appear at once, and cluster-video only — it does not feed the HUD). Whether Maps actually renders a sign with our display geometry remains an on-car experiment. `[code]` / `[decompile]` / `[open]`
 
 This corrects two earlier claims in [Route Guidance TLVs](IAP2_ROUTE_GUIDANCE_TLVS.md) and [Third-party Nav Apps](THIRD_PARTY_NAV_APPS.md): the phone does not return road-object detections to the car, and the ordinary Maps cluster URL does not ignore `showSpeedLimit` on 26.6.
 
@@ -114,7 +114,16 @@ This is the independent next experiment for the original speed-limit display goa
 
 If a sign is visible and the goal requires a numeric value, first establish an accessible decoded-frame path, then investigate OCR of the sign with its unit/context. No OCR implementation or accuracy result exists in this research. Failure to render a sign would not by itself overturn the verified URL-parser behavior; scene/client behavior, mapped data, route state, and geometry would still need examination. `[open]`
 
-The experiment above is saved as a plan. The hook still requests `no`; no test build or deployment was performed while saving these notes.
+The experiment above is now wired behind an opt-in CarPlay setting (`showSpeedLimit=no` by default; `showSpeedLimit=yes` when enabled). On-car rendering remains to be verified.
+
+## ⚙️ Implementation (Speed Limit on Cluster)
+
+| Layer | Component | Detail |
+|---|---|---|
+| CarPlay Settings UI | `java_patch/com/luka/carplay/connectivity/CarPlaySettingsUi.java` | Checkbox **Speed Limit on Cluster** (off by default, persisted in `IStorageAccess` namespace `1009` as `KEY_ALT_SPEED_LIMIT = 1027`) |
+| Localization | `deploy/lang/upmix_lang.py` | Translated across all 25 MMI languages with a VZE caveat (cluster-video only, does not feed the HUD; not recommended if factory camera traffic-sign recognition is active) |
+| Bus | `hook/framework/bus_protocol.h`, `CarplayBus.java` | Carried in byte 3 of `CMD_ALT_CFG` (`0`/`1`) |
+| Native hook | `hook/altscreen/altscreen_hook.c` | Selects `showSpeedLimit=yes` vs `showSpeedLimit=no` in the Maps cluster-video URL when `CMD_ALT_CFG` byte 3 is set |
 
 ## 📚 Numeric extraction and limits of the result
 
