@@ -114,7 +114,16 @@ This is the independent next experiment for the original speed-limit display goa
 
 If a sign is visible and the goal requires a numeric value, first establish an accessible decoded-frame path, then investigate OCR of the sign with its unit/context. No OCR implementation or accuracy result exists in this research. Failure to render a sign would not by itself overturn the verified URL-parser behavior; scene/client behavior, mapped data, route state, and geometry would still need examination. `[open]`
 
-The experiment above is saved as a plan. The hook still requests `no`; no test build or deployment was performed while saving these notes.
+The experiment above is now wired behind an opt-in CarPlay setting (`showSpeedLimit=no` by default; `showSpeedLimit=yes` when enabled). On-car rendering remains to be verified.
+
+## ⚙️ Implementation (Speed Limit on Cluster)
+
+| Layer | Component | Detail |
+|---|---|---|
+| CarPlay Settings UI | `java_patch/com/luka/carplay/connectivity/CarPlaySettingsUi.java` | Checkbox **Speed Limit on Cluster** (off by default, persisted in `IStorageAccess` namespace `1009` as `KEY_ALT_SPEED_LIMIT = 1027`) |
+| Localization | `deploy/lang/upmix_lang.py` | Translated across all 25 MMI languages with a VZE caveat (cluster-video only, does not feed the HUD; not recommended if factory camera traffic-sign recognition is active) |
+| Bus | `hook/framework/bus_protocol.h`, `CarplayBus.java` | Carried in byte 3 of `CMD_ALT_CFG` (`0`/`1`) |
+| Native hook | `hook/altscreen/altscreen_hook.c` | Selects `showSpeedLimit=yes` vs `showSpeedLimit=no` in the Maps cluster-video URL when `CMD_ALT_CFG` byte 3 is set |
 
 ## 📚 Numeric extraction and limits of the result
 
